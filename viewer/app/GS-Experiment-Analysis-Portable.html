@@ -1,0 +1,243 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GS Experiment Analysis Viewer</title><style>body{margin:0;background:#161b22;color:#e1e8f0;font:14px Arial}header{position:sticky;top:0;z-index:3;background:#252c35;padding:12px;border-bottom:1px solid #637489}h1{font-size:20px;margin:0}h2{font-size:18px}h3{font-size:15px}button,input{font:12px Arial;background:#333e4b;color:#fff;border:1px solid #6c7d92;border-radius:4px;padding:6px;margin:3px}button{cursor:pointer}input[type=number]{width:100px}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px;padding:12px}aside{overflow-wrap:anywhere}main{min-width:0}section{padding:12px;margin-bottom:12px;background:#202832;border-radius:6px}svg{display:block;width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 Consolas,monospace}table{border-collapse:collapse;font-size:12px;display:block;overflow:auto}td,th{padding:6px;border-bottom:1px solid #516173;text-align:left;white-space:nowrap}img{display:block;max-width:100%;height:auto}img[hidden]{display:none}.capture{padding:5px;border:1px solid #56667b;margin:6px 0}.capture.active{border-color:#cb83ff}.capture button{max-width:190px;overflow-wrap:anywhere}#status{padding:0 12px}.range{height:28px;position:relative;background:linear-gradient(#718ba1,#718ba1) center/100% 3px no-repeat;margin:0 12px}.range input{position:absolute;inset:0;width:100%;height:28px;margin:0;padding:0;appearance:none;background:transparent;border:none;pointer-events:none}.range input::-webkit-slider-thumb{appearance:none;width:16px;height:25px;border:2px solid white;background:#7fc3ff;border-radius:3px;cursor:ew-resize;pointer-events:auto}.range input::-moz-range-thumb{width:16px;height:25px;background:#7fc3ff;pointer-events:auto}.controls{display:flex;flex-wrap:wrap;align-items:center}#opChartHint,#opRangeLimit{font:11px Consolas}p{line-height:1.5}.muted{color:#b7c4d2}@media(max-width:850px){.layout{grid-template-columns:1fr}header{position:static}}
+</style></head><body>
+<header><h1>GS Experiment Analysis Viewer</h1><p>Open recorded curves. No Gaussian scene, cloud, GPU or network access required.</p><input id="files" type="file" multiple accept=".gsexp,.json"><button id="clear">Clear workspace</button><button id="save">Save workspace (.gsexp)</button><button id="csv">Export samples CSV</button><button id="points">Export points CSV</button><button id="markerCsv">Export depths / errors CSV</button><button id="svg">Export selected graph SVG</button></header>
+<p id="status" role="status">Choose one or more experiment files. File contents stay in this viewer.</p><div class="controls"><button id="saveActive">Save active curve (.gsexp)</button><button id="report">Export active HTML report + screenshots</button></div><div class="layout"><aside><div id="experiments"></div><h3>Depth and method definitions</h3><p>D is the intersection of each point's view-depth plane with the original click ray. Reference markers are independent nearest neighbours, not reference-surface ray intersections. Off-ray distances are preserved. Metric scale is configured and unverified.</p><p>Normal images = parallel camera orientation, 10/20/30 px translations, then Orbit and a final joint solution. Only this final point is compared to reference.</p></aside><main>
+<section><div id="opChart"></div><div class="controls"><label>X start (configured m) <input id="opXMin" type="number" value="0" step="any"></label><label>X end <input id="opXMax" type="number" value="1" step="any"></label><button id="opFit">Fit all data</button><button id="opExtend">Extend X ×2</button><button id="focus">Focus methods / transitions</button><button id="zoomIn">Zoom in</button><button id="zoomOut">Zoom out</button></div><div class="range"><input id="opMinHandle" aria-label="Left X boundary" type="range" min="0" max="1000" value="0"><input id="opMaxHandle" aria-label="Right X boundary" type="range" min="0" max="1000" value="500"></div><div id="opRangeLimit"></div><div id="opChartHint"></div><pre id="cursor">Move the pointer over a plot to inspect values.</pre></section>
+<section><label>Derivative resampling step (source units) <input id="step" type="number" value="0.01" min="0.000001" step="any"></label><button id="derive">Recompute derivatives</button><button id="analysisCsv">Export derivatives / jumps CSV</button><p>Piecewise-linear resampling of measured A(z); centred first/second differences. Interpolated diagnostics, not physical density. Effective step is recorded; grid limited to 20,000 points.</p><div id="first"></div><div id="second"></div></section>
+<section><h2>Active experiment — methods, reference errors and availability</h2><div id="details"></div><h3>Depth markers</h3><div id="markers"></div><h3>Thresholds and possible jumps</h3><pre id="analysis"></pre><h3>Original click</h3><img id="original" alt="Original scene and click"><p id="originalStatus"></p><h3>Identified method / reference points</h3><img id="identified" alt="Final method points and reference neighbours"><p id="identifiedStatus"></p><details><summary>Inspect recorded tracking images</summary><select id="viewSelect"></select><canvas id="viewCanvas" width="200" height="200"></canvas><pre id="viewInfo"></pre></details><details><summary>Metadata and intermediate results (binary payloads omitted here)</summary><pre id="raw"></pre></details></section>
+</main></div><script type="module">// Diagnostic surface estimator. All decision thresholds are dimensionless opacity
+// or multiples of the acquisition's depth step. The cloud is used only afterwards.
+function surfacePick(samples, step, {plateauSteps=3,minRise=.08}={}){
+ const version='opacity-transition-v1';
+ if(!(step>0)||!Array.isArray(samples)||samples.length<3)return {version,status:'INSUFFICIENT DATA'};
+ const groups=[];
+ let last=null;
+ for(let i=1;i<samples.length;i++){
+  const a=samples[i-1],b=samples[i],rise=b.alpha-a.alpha;
+  if(![a.depth,b.depth,a.alpha,b.alpha].every(Number.isFinite)||b.depth<=a.depth||rise< -1/255-1e-8)
+   return {version,status:'INVALID PROFILE'};
+  if(rise<1/255-1e-8)continue;
+  if(!last||a.depth-last.end>plateauSteps*step){
+   last={start:a.depth,end:b.depth,mass:0,edges:[]};groups.push(last);
+  }
+  last.edges.push({lo:a.depth,hi:b.depth,rise});last.end=b.depth;last.mass+=rise;
+ }
+ const ranked=groups.filter(g=>g.mass>=minRise).sort((a,b)=>b.mass-a.mass||a.start-b.start);
+ if(!ranked.length)return {version,status:'NO RESOLVED RISE'};
+ const g=ranked[0],quantile=q=>{let mass=0;for(const e of g.edges){mass+=e.rise;if(mass>=q*g.mass)return e;}return g.edges.at(-1);};
+ const mid=quantile(.5),left=quantile(.1),right=quantile(.9),peak=Math.max(...g.edges.map(e=>e.rise));
+ const ratio=(ranked[1]?.mass||0)/g.mass,depth=(mid.lo+mid.hi)/2;
+ const staircase=g.edges.some((e,i)=>i>0&&e.lo-g.edges[i-1].hi>=step*.5&&g.edges.slice(0,i).reduce((s,v)=>s+v.rise,0)>=g.mass*.15&&g.edges.slice(i).reduce((s,v)=>s+v.rise,0)>=g.mass*.15);
+ const shape=peak>=.75*g.mass?'SHARP JUMP':staircase?'STAIRCASE':'DISTRIBUTED RISE';
+ const status=samples[0].alpha>=minRise||mid.hi-mid.lo>step*2?'UNDERRESOLVED':ratio>=.75?'COMPETING SURFACES':'CANDIDATE';
+ return {version,status,shape,depth,bracket:[mid.lo,mid.hi],halfBracket:(mid.hi-mid.lo)/2,transition:[left.lo,right.hi],transitionWidth:right.hi-left.lo,opacityRise:g.mass,competitionRatio:ratio,step,plateauSteps,minRise,alternatives:ranked.slice(1).map(v=>({start:v.start,end:v.end,opacityRise:v.mass})),definition:'Midpoint of the observed interval crossing half the dominant local opacity rise. Half-bracket is sampling resolution in source units.'};
+}
+
+function classifySurface(trace){
+ const result=surfacePick(trace.samples,trace.lock?.profileStep);
+ if(result.status==='CANDIDATE'){
+  const tests=[2,4].map(plateauSteps=>surfacePick(trace.samples,trace.lock.profileStep,{plateauSteps}));
+  result.sensitivity=Math.max(...tests.map(v=>Math.abs(v.depth-result.depth)));
+  if(tests.some(v=>v.status!=='CANDIDATE')||result.sensitivity>2*result.step)result.status='UNSTABLE';
+  if(trace.sampling?.unresolvedIntervals?.length||trace.opacityStatus==='FAIL')result.status='UNDERRESOLVED';
+ }
+ return result;
+}
+
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const add=(a,b)=>a.map((v,i)=>v+b[i]);
+const mul=(a,s)=>a.map(v=>v*s);
+const unit=a=>mul(a,1/Math.hypot(...a));
+function transform(m,p,w=1){return [0,1,2].map(i=>m[i]*p[0]+m[i+4]*p[1]+m[i+8]*p[2]+m[i+12]*w);}
+function ray(viewer,u,v,c=viewer.metrology.global.camera){
+ // Standard perspective camera only: avoid a float32 inverse near/far cancellation.
+ const p=c.camera.projectionMatrix.data,m=c.getWorldTransform().data,local=[(2*u-1+p[8])/p[0],(1-2*v+p[9])/p[5],-1];
+ const direction=unit(transform(m,local,0)),origin=[c.getPosition().x,c.getPosition().y,c.getPosition().z],forward=[c.forward.x,c.forward.y,c.forward.z];
+ return {origin,direction,nearPoint:add(origin,mul(direction,c.camera.nearClip/dot(direction,forward)))};
+}
+function compositing(events){let a=0;return events.slice().sort((a,b)=>a.depth-b.depth).map(e=>{const before=a;a=before+(1-before)*e.alpha;return {...e,cumulative:a,weight:(1-before)*e.alpha};});}
+function atDepth(events,z){let a=0;for(const e of events){if(e.depth>z)break;a=e.cumulative;}return a;}
+function slabOpacity(a,b){return a>=1?null:Math.max(0,Math.min(1,(b-a)/(1-a)));}
+function kernelOpacity(q,alpha){return q>=1?0:alpha*(Math.exp(-4*q)-Math.exp(-4))/(1-Math.exp(-4));}
+
+const pointColors={OPACITY_CAMERA:'#ffffff',OPACITY_PICKER_RAW:'#ff3333',OPACITY_PICK_RAY:'#67db91',OPACITY_D30:'#ffcf57',OPACITY_REFERENCE:'#ff3333',OPACITY_REFERENCE_D30:'#c3b7ff'};
+for(const [method,color] of Object.entries({Picker:'#ff3333',Orbit:'#22cc55',Translation:'#3388ff',Complete:'#45cfff'})){pointColors['MEASURE_'+method.toUpperCase()]=color;pointColors['REFERENCE_'+method.toUpperCase()]=color;}
+function validateRange(lo,hi){if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<0||hi<=lo)throw Error('X range must have 0 ≤ start < end.');return [lo,hi];}
+function acquisitionPoints(trace){
+ const auto=trace.measurements?.points?.find(p=>p.method==='Complete'),colors={Picker:/^#[0-9a-f]{6}$/i.test(trace.methodColors?.Picker)?trace.methodColors.Picker:'#ff3333',Complete:/^#[0-9a-f]{6}$/i.test(trace.methodColors?.Complete)?trace.methodColors.Complete:'#45cfff'},active=trace.activeMethods||(trace.pickerSourceXYZ?['Picker']:[]),inspector=trace.activeFunctions?.inspector??!!(trace.referenceAtPick||auto?.reference);
+ const failure=method=>trace.measurements?.failures?.find(f=>f.method===method)?.error;
+ const pending=trace.capturePhase==='ACTIVE_METHODS';
+ const definitions=[['OPACITY_PICKER_RAW','Picker',active.includes('Picker')?trace.pickerSourceXYZ:null,colors.Picker,active.includes('Picker')?(failure('Picker')||'NO HIT'):'DISABLED','method'],['OPACITY_REFERENCE','Point cloud Reference for Picker',inspector&&active.includes('Picker')?trace.referenceAtPick?.reference:null,colors.Picker,inspector?'NOT AVAILABLE':'INSPECTOR DISABLED','nearest-neighbour'],['MEASURE_COMPLETE','AutoTriangulate',active.includes('Complete')?auto?.xyz:null,colors.Complete,active.includes('Complete')?(pending?'CALCULATING':failure('Complete')||'FAILED / NO RESULT'):'DISABLED','method'],['REFERENCE_COMPLETE','Point cloud Reference for AutoTriangulate',inspector&&active.includes('Complete')?auto?.reference?.reference:null,colors.Complete,inspector?'NOT AVAILABLE':'INSPECTOR DISABLED','nearest-neighbour'],['OPACITY_D30','D30',Number.isFinite(trace.D30)?trace.d30Source:null,'#ffcf57',pending?'PENDING':'THRESHOLD NOT REACHED / NOT COMPUTED','threshold'],['OPACITY_CAMERA','Camera location',trace.cameraSource,'#ffffff','NOT AVAILABLE','camera']];
+ return definitions.map(([kind,label,xyz,color,missing,statusKind])=>{const valid=Array.isArray(xyz)&&xyz.length===3&&xyz.every(Number.isFinite);return {id:trace.id+'-'+kind,kind,method:kind,label,name:label,xyz:valid?xyz.slice():null,color,markerKind:statusKind,status:valid?'AVAILABLE':missing,capture:trace.id,group:trace.lock?.group,datasetName:trace.scene?.name};});
+}
+function sourcePoints(trace){const points=acquisitionPoints(trace).filter(p=>p.xyz),pick=trace.surfacePick;
+ if(pick?.status==='CANDIDATE'&&pick.xyz){
+  const kind='OPACITY_SURFACE';
+  points.push({id:trace.id+'-'+kind,kind,method:kind,label:'Opacity surface',name:'Opacity surface',xyz:pick.xyz.slice(),color:'#71f59c',markerKind:'surface-estimate',status:'AVAILABLE',capture:trace.id,group:trace.lock?.group,datasetName:trace.scene?.name});
+ }
+ return points;}
+function rayPoint(ray,distance){return Number.isFinite(distance)?add(ray.origin,mul(ray.direction,distance)):null;}
+function pointsCsv(traces,excluded=new Set()){const rows=[['capture','group','dataset','point_type','x_source','y_source','z_source','distance_scale_m_per_unit','validated_accuracy']];for(const trace of traces)for(const p of sourcePoints(trace))if(!excluded.has(p.id))rows.push([p.capture,p.group,p.datasetName,p.method,...p.xyz,trace.scale,null]);return rows.map(row=>row.map(v=>v==null?'':'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');}
+function samplesCsv(traces){const rows=[['capture','group','dataset','distance_source','distance_m_configured','cumulative_alpha','conditional_slab_alpha','metric_scale_status']];for(const t of traces)for(const s of t.samples||[])rows.push([t.id,t.lock.group,t.scene.name,s.depth,s.depth*t.scale,s.alpha,s.slab,t.metricScaleStatus]);return rows.map(row=>row.map(v=>v==null?'':'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');}
+
+pointColors.REFERENCE_COMPLETE='#45cfff';
+
+const FORMAT='GSExperimentDataset';
+const VERSION=1;
+function newDataset(id,createdUtc=new Date().toISOString()){return {format:FORMAT,version:VERSION,id,createdUtc,updatedUtc:createdUtc,experiments:[],definitions:{depth:'D = dot(Xworld-camera,forward)/dot(rayDirection,forward); plane-view depth intersected with original mouse ray; not distance to nearest neighbour along the ray',coordinates:'XYZ source; modelToWorld column-major matrix retained per experiment',metricScale:'configured m/source unit, not validated',reference:'independent nearest neighbour for each final result; not ray/surface intersection',autoTriangulate:'Normal images (Translation 10/20/30 px) -> Orbit -> joint robust adjustment, unchanged Complete implementation',accuracy:'NOT VALIDATED',curve:'raster compositing with Gaussian-centre depth cutoff, RGBA8 alpha resolution 1/255; not volumetric integration'}};}
+function validateDataset(data){
+ if(!data||data.format!==FORMAT||data.version!==VERSION||!Array.isArray(data.experiments))throw Error('Unsupported experiment dataset.');
+ const ids=new Set();for(const t of data.experiments){if(typeof t.id!=='string'||ids.has(t.id)||!Array.isArray(t.samples)||!(Number.isFinite(t.scale)&&t.scale>0))throw Error('Invalid or duplicate experiment.');ids.add(t.id);if(t.samples.some(s=>!Number.isFinite(s.depth)||!Number.isFinite(s.alpha)||s.alpha<0||s.alpha>1))throw Error('Invalid opacity samples.');}return data;
+}
+function normalizeDataset(value){
+ if(value?.format===FORMAT)return validateDataset(value);
+ const legacy=value?.format==='SplatWorksClickBundle'?[value.capture]:value?.format==='SplatWorksIntegratedOpacity'?value.captures:value?.format==='SplatWorksRayOpacityExperiment'?value.traces:null;
+ if(!Array.isArray(legacy))throw Error('Unsupported experiment format.');
+ const data=newDataset('legacy-import');for(const original of legacy){const t=structuredClone(original);t.legacyImport={format:value.format,notice:'Missing metadata remains unavailable; function toggles inferred from recorded results only.'};t.activeMethods=t.activeMethods||['Picker'];t.activeFunctions=t.activeFunctions||{inspector:!!t.referenceAtPick||!!t.measurements?.points?.some(p=>p.reference),stateStatus:'INFERRED FROM RECORDS; original toggle unknown'};const view=t.lock?.snapshot?.view;if(!t.cameraAxes&&view?.length===16)t.cameraAxes={forward:[-view[2],-view[6],-view[10]],definition:'derived from recorded view matrix'};t.cameraWorld=t.cameraWorld||t.mouseRay?.origin||t.lock?.ray?.origin;t.mouseRay=t.mouseRay||t.lock?.ray;t.analysis=t.analysis||deriveProfile(t.samples,.01);appendExperiment(data,t);}return validateDataset(data);
+}
+function appendExperiment(dataset,trace){validateDataset(dataset);if(dataset.experiments.some(t=>t.id===trace.id))throw Error('Experiment ID already exists.');dataset.experiments.push(trace);dataset.updatedUtc=new Date().toISOString();return dataset;}
+function pointDepth(trace,xyz){
+ if(!Array.isArray(xyz)||xyz.length!==3||!xyz.every(Number.isFinite)||!trace.mouseRay||!trace.cameraAxes?.forward||!trace.lock?.snapshot?.model)return null;
+ const world=transform(trace.lock.snapshot.model,xyz),delta=sub(world,trace.mouseRay.origin),axial=dot(delta,trace.mouseRay.direction),cos=dot(trace.mouseRay.direction,trace.cameraAxes.forward);
+ if(Math.abs(cos)<1e-10)return null;const depth=dot(delta,trace.cameraAxes.forward)/cos;
+ return {world,depth,depthM:depth*trace.scale,axialDistance:axial,offRayDistance:Math.hypot(...sub(delta,mul(trace.mouseRay.direction,axial))),definition:'view-plane intersection on original mouse ray'};
+}
+function sampleInterval(samples,depth){if(!Number.isFinite(depth))return null;const sorted=samples.slice().sort((a,b)=>a.depth-b.depth);let left=null;for(const right of sorted){if(right.depth===depth)return {left:right,right,exact:true};if(right.depth>depth)return left?{left,right,exact:false}:null;left=right;}return null;}
+function depthMarkers(trace){const markers=acquisitionPoints(trace).filter(p=>p.xyz).flatMap(p=>{const d=pointDepth(trace,p.xyz);return d?[{id:({OPACITY_PICKER_RAW:'Picker',OPACITY_REFERENCE:'ReferencePicker',MEASURE_COMPLETE:'AutoTriangulate',REFERENCE_COMPLETE:'ReferenceAutoTriangulate',OPACITY_D30:'D30',OPACITY_CAMERA:'Camera'})[p.kind],label:p.label,xyz:p.xyz,...d,color:p.color,kind:p.markerKind,opacityInterval:sampleInterval(trace.samples||[],d.depth)}]:[];});
+ const pick=trace.surfacePick;
+ if(pick?.status==='CANDIDATE'&&pick.xyz){
+  const d=pointDepth(trace,pick.xyz);
+  if(d)markers.push({id:'SurfacePicker',label:'Opacity surface',xyz:pick.xyz,...d,color:'#71f59c',kind:'surface-estimate',opacityInterval:sampleInterval(trace.samples||[],d.depth)});
+ }
+ return markers;}
+function deriveProfile(samples,step=.01,{jumpAlpha=2/255,maxGrid=20000}={}){
+ if(!(Number.isFinite(step)&&step>0))throw Error('Derivative step must be positive.');
+ const requestedStep=step;
+ const sorted=[...new Map(samples.map(s=>[s.depth,s])).values()].sort((a,b)=>a.depth-b.depth),thresholds={};
+ if(sorted.length>1)step=Math.max(step,(sorted.at(-1).depth-sorted[0].depth)/(maxGrid-2));
+ for(const threshold of [.1,.3,.5,.7]){const i=sorted.findIndex(s=>s.alpha>=threshold);thresholds['D'+Math.round(100*threshold)]=i<0?{status:'UNDEFINED',depth:null,bracket:null}:i===0?{status:'LEFT_CENSORED',depth:sorted[i].depth,bracket:null}:{status:'BRACKETED',depth:sorted[i].depth,bracket:[sorted[i-1].depth,sorted[i].depth]};}
+ const jumps=[],slopes=[];for(let i=1;i<sorted.length;i++){const a=sorted[i-1],b=sorted[i],width=b.depth-a.depth,delta=b.alpha-a.alpha;if(width>0)slopes.push({start:a.depth,end:b.depth,deltaAlpha:delta,slope:delta/width});if(delta>=jumpAlpha)jumps.push({start:a.depth,end:b.depth,deltaAlpha:delta,width,status:'POSSIBLE JUMP - unresolved within interval'});}
+ const derivatives=[];if(sorted.length>1){const lo=sorted[0].depth,hi=sorted.at(-1).depth,count=Math.floor((hi-lo)/step)+1;if(count<=maxGrid){let index=0;const interpolate=z=>{while(index+1<sorted.length-1&&sorted[index+1].depth<z)index++;const a=sorted[index],b=sorted[index+1];return a.alpha+(b.alpha-a.alpha)*(z-a.depth)/(b.depth-a.depth);};const grid=Array.from({length:count},(_,i)=>({depth:lo+i*step,alphaInterpolated:interpolate(lo+i*step)}));for(let i=1;i<grid.length-1;i++)derivatives.push({depth:grid[i].depth,first:(grid[i+1].alphaInterpolated-grid[i-1].alphaInterpolated)/(2*step),second:(grid[i+1].alphaInterpolated-2*grid[i].alphaInterpolated+grid[i-1].alphaInterpolated)/(step*step)});}else return {thresholds,jumps,slopes,derivatives:[],derivativeStatus:'NOT COMPUTED - grid exceeds '+maxGrid,step,method:'linear resampling + centred finite differences; interpolated diagnostic, not Gaussian density'};}
+ return {thresholds,jumps,slopes,derivatives,derivativeStatus:derivatives.length?'COMPUTED':'INSUFFICIENT DATA',requestedStep,step,jumpAlpha,method:'linear resampling + centred finite differences; first (A[i+1]-A[i-1])/(2h); second (A[i+1]-2A[i]+A[i-1])/h²; endpoints omitted; units source distance'};
+}
+function reprojectionResiduals(point,observations=[]){return observations.map((o,index)=>{const p=o.projection;if(!p||p.length!==12)return {index,status:'UNAVAILABLE'};const homogeneous=[...point,1],r=[0,1,2].map(i=>p.slice(i*4,i*4+4).reduce((sum,x,j)=>sum+x*homogeneous[j],0)),u=r[0]/r[2],v=r[1]/r[2];return {index,branch:o.branch,family:o.family,uObserved:o.u,vObserved:o.v,uProjected:u,vProjected:v,du:u-o.u,dv:v-o.v,pixelResidual:Math.hypot(u-o.u,v-o.v),status:Number.isFinite(u)&&Number.isFinite(v)?'COMPUTED':'INVALID'};});}
+function summarizeMeasurements(trace){
+ return (trace.measurements?.points||[]).map(p=>({method:p.method==='Complete'?'AutoTriangulate':p.method,status:'SOLVED',finalSourceXYZ:p.xyz,finalWorldXYZ:p.world||trace.baselineBefore,depth:pointDepth(trace,p.xyz),reference:trace.activeFunctions?.inspector?p.reference:null,referenceDistanceM:p.reference?.distance==null?null:p.reference.distance*trace.scale,referenceDistanceStatus:'NN residual, scale configured; NOT validated accuracy',preliminaryPivot:p.method==='Complete'?{...p.candidate,sourceXYZ:p.candidateSourceXYZ}:null,residuals:p.world?reprojectionResiduals(p.world,p.observations):[],rms:p.rms,sigma:p.sigma,used:p.used,images:p.images,viewCounts:{captured:p.rawAcquisition?.views.length,trackedPairs:p.rawAcquisition?.tracking.length,normalImagesAccepted:p.observations?.filter(o=>o.family==='Translation').length,orbitRetained:p.observations?.filter(o=>o.family==='Orbit').length,solverUsed:p.used},normalImages:p.observations?.filter(o=>o.family==='Translation'),orbit:p.observations?.filter(o=>o.family==='Orbit'),convergence:'solver accepted; no independent convergence proof',quality:p,referenceSurfaceIntersection:{status:'NOT ESTIMATED / NOT VALIDATED',reason:'nearest neighbour is not a surface-ray intersection'}}));
+}
+function samplesTable(experiments){const header='experiment,dataset,depth_source,depth_m_configured,alpha,increment,slab_alpha';return header+'\r\n'+experiments.flatMap(t=>t.samples.map(s=>[t.id,t.scene.name,s.depth,s.depth*t.scale,s.alpha,s.increment,s.slab].map(v=>v==null?'':'"'+String(v).replaceAll('"','""')+'"').join(','))).join('\r\n');}
+function bytesBase64(bytes){if(typeof bytes.toBase64==='function')return bytes.toBase64();let text='';for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(text);}
+
+function rayDerivativeSvg(traces,range,order=1){
+ const [lo,hi]=range,key=order===1?'first':'second',series=traces.map(t=>({t,values:(t.analysis?.derivatives||[]).filter(d=>d.depth*t.scale>=lo&&d.depth*t.scale<=hi).map(d=>({x:d.depth*t.scale,y:d[key]/Math.pow(t.scale,order)}))})),all=series.flatMap(s=>s.values.map(d=>d.y));let min=0,max=0;for(const v of all){min=Math.min(min,v);max=Math.max(max,v);}if(max-min<1e-12){min=-1;max=1;}const pad=(max-min)*.08;min-=pad;max+=pad;
+ const x=d=>55+560*(d-lo)/(hi-lo),y=d=>225-175*(d-min)/(max-min),lines=['<svg xmlns="http://www.w3.org/2000/svg" width="680" height="310" viewBox="0 0 680 310" font-family="Arial"><rect width="680" height="310" fill="#161b22"/>',`<text x="55" y="20" fill="#eee">${order===1?'First':'Second'} derivative of A(D) · diagnostic</text>`,'<defs><clipPath id="deriv-clip-'+order+'"><rect x="55" y="40" width="560" height="190"/></clipPath></defs>'];
+ for(let i=0;i<=4;i++){const v=min+(max-min)*i/4,z=lo+(hi-lo)*i/4;lines.push(`<line x1="55" x2="615" y1="${y(v)}" y2="${y(v)}" stroke="#39424f"/><text x="3" y="${y(v)+4}" fill="#bcc" font-size="10">${v.toExponential(1)}</text><text x="${x(z)}" y="245" fill="#bcc" font-size="10" text-anchor="middle">${z.toFixed(3)}</text>`);}
+ lines.push(`<g clip-path="url(#deriv-clip-${order})">`);for(const {t,values} of series){lines.push(`<path d="${values.map((p,i)=>(i?'L':'M')+x(p.x)+','+y(p.y)).join(' ')}" stroke="${escapeXml(t.color||'#50d2ff')}" stroke-width="1.5" fill="none"/>`);for(const m of depthMarkers(t))lines.push(`<line x1="${x(m.depthM)}" x2="${x(m.depthM)}" y1="40" y2="230" stroke="${m.color}" stroke-width="1" ${m.kind==='nearest-neighbour'?'stroke-dasharray="7 4"':m.kind==='threshold'?'stroke-dasharray="2 3"':''}><title>${escapeXml(m.label)}</title></line>`);}
+ lines.push('</g>',`<text x="55" y="270" fill="#bcd" font-size="10">Centred finite differences after linear resampling; units 1/m${order===2?'²':''} (scale configured)</text>`,`<text x="55" y="290" fill="#bcd" font-size="10">${escapeXml(traces.map(t=>'step '+(t.analysis?.step??'n/a')+' source units').join(' | '))}</text>`,'</svg>');return lines.join('');
+}
+function drawRayDerivatives(traces,range){for(const [id,order,toggle] of [['opFirstChart',1,'opShowFirst'],['opSecondChart',2,'opShowSecond']]){const el=document.getElementById(id);if(!el)continue;el.hidden=!document.getElementById(toggle)?.checked;el.innerHTML=rayDerivativeSvg(traces,range,order);}const el=document.getElementById('opChart');if(document.getElementById('opShowCumulative'))el.hidden=!document.getElementById('opShowCumulative').checked;}
+
+const escapeXml=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function chartSvg(traces,range){
+ const [lo,hi]=validateRange(...range),x=z=>55+560*(z-lo)/(hi-lo),y=a=>230-185*a;
+ const lines=['<svg xmlns="http://www.w3.org/2000/svg" width="680" height="350" viewBox="0 0 680 350" font-family="Arial, sans-serif">','<rect width="680" height="350" fill="#161b22"/>','<text x="55" y="19" fill="#eee" font-size="13">SPLATWORKS — cumulative raster opacity A(z)</text>',`<metadata>${escapeXml(JSON.stringify({range,coordinateFrame:'original source; metric scale is configured, not validated',captures:traces.map(t=>({id:t.id,group:t.lock.group,cameraSource:t.cameraSource,pickerSourceXYZ:t.pickerSourceXYZ,d30Source:t.d30Source,Dpick:t.Dpick,D30:t.D30,scale:t.scale,checks:t.checks}))}))}</metadata>`,'<defs><clipPath id="opacity-plot-clip"><rect x="55" y="40" width="560" height="190"/></clipPath></defs>'];
+ for(let i=0;i<=4;i++){const a=i/4;lines.push(`<line x1="55" x2="615" y1="${y(a)}" y2="${y(a)}" stroke="#3d4856"/><text x="15" y="${y(a)+4}" fill="#bac7d8" font-size="11">${a.toFixed(2)}</text>`);const z=lo+(hi-lo)*i/4;lines.push(`<text x="${x(z)}" y="251" fill="#bac7d8" font-size="11" text-anchor="middle">${z.toFixed(4)}</text>`);}
+ lines.push(`<line x1="55" x2="615" y1="${y(.3)}" y2="${y(.3)}" stroke="#ffc46b" stroke-dasharray="5 3"/><text x="620" y="${y(.3)+4}" fill="#ffc46b" font-size="10">0.30</text>`,'<g clip-path="url(#opacity-plot-clip)">');
+ for(const t of traces){
+  const surface=t.surfacePick;
+  if(surface?.transition){
+   const a=x(surface.transition[0]*t.scale),b=x(surface.transition[1]*t.scale);
+   lines.push(`<rect x="${a}" y="40" width="${Math.max(1,b-a)}" height="190" fill="#71f59c" opacity=".12"><title>Opacity transition, 10–90% of local rise</title></rect>`);
+  }
+ }
+ for(const t of traces){let path='';for(const s of t.samples||[]){if(!Number.isFinite(s.alpha))continue;path+=(path?'L':'M')+x(s.depth*t.scale)+','+y(s.alpha)+' ';}lines.push(`<path d="${path}" stroke="${escapeXml(t.color)}" fill="none" stroke-width="1.8"/>`);}
+
+ for(const t of traces)for(const [i,m] of depthMarkers(t).entries()){const px=x(m.depthM);if(px<55||px>615)continue;const alignRight=px>335;lines.push(`<g><title>${escapeXml(t.id+' '+m.label+' D='+m.depthM+' m; source XYZ '+m.xyz.join(', ')+'; off-ray distance '+m.offRayDistance+' source units; NN is not ray intersection')}</title><line x1="${px}" x2="${px}" y1="40" y2="230" stroke="${m.color}" stroke-width="1" ${m.kind==='nearest-neighbour'?'stroke-dasharray="8 3"':m.kind==='surface-estimate'?'stroke-dasharray="9 3 2 3"':m.kind==='threshold'?'stroke-dasharray="2 3"':''}/><text x="${px+(alignRight?-3:3)}" text-anchor="${alignRight?'end':'start'}" y="${53+i*13}" fill="${m.color}" font-size="11" font-weight="600" stroke="#161b22" stroke-width="3" paint-order="stroke">${escapeXml(m.label.replace("Point cloud Reference for ","Cloud · "))}</text></g>`);}
+ lines.push('</g>','<text x="55" y="275" fill="#ced8e5" font-size="11">X: ray distance · configured metres; solid: methods, dashed: nearest neighbours</text>','<text x="55" y="292" fill="#9dabbc" font-size="10">Reference markers are projected NN depths, not validated surface intersections. D30: dotted.</text>');
+ const names=traces.map(t=>t.id+'/'+t.lock.group+' '+t.scene.name).join(' | ');lines.push(`<text x="55" y="314" fill="#c0d3e8" font-size="10">${escapeXml(names.slice(0,115))}</text>`,'<text x="55" y="332" fill="#edc782" font-size="10">Diagnostic indicators only — no validated accuracy</text>','</svg>');return lines.join('\n');
+}
+class OpacityChart{
+ constructor(getTraces){this.getTraces=getTraces;this.range=[0,1];this.limit=2;this.element=document.getElementById('opChart');
+  for(const [id,index] of [['opMinHandle',0],['opMaxHandle',1]]){
+   const input=document.getElementById(id),move=e=>{const r=input.getBoundingClientRect(),fraction=Math.max(0,Math.min(1,(e.clientX-r.left-8)/Math.max(1,r.width-16))),next=this.range.slice(),epsilon=this.limit/1000000;next[index]=fraction*this.limit;if(index===0)next[0]=Math.min(next[0],next[1]-epsilon);else next[1]=Math.max(next[1],next[0]+epsilon);this.setRange(next);};
+   input.oninput=e=>{const next=this.range.slice();next[index]=Number(e.target.value)/1000*this.limit;this.setRange(next);};
+   input.style.touchAction='none';input.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();input.focus({preventScroll:true});this.drag={pointerId:e.pointerId,move};input.setPointerCapture(e.pointerId);move(e);};
+   input.onpointerup=input.onpointercancel=e=>{if(input.hasPointerCapture(e.pointerId))input.releasePointerCapture(e.pointerId);};
+  }
+  document.addEventListener?.('pointermove',e=>{if(this.drag?.pointerId===e.pointerId&&e.buttons===1){e.preventDefault();this.drag.move(e);}},{passive:false});
+  for(const type of ['pointerup','pointercancel'])document.addEventListener?.(type,()=>{this.drag=null;});
+  for(const [id,index] of [['opXMin',0],['opXMax',1]])document.getElementById(id).onchange=e=>{const next=this.range.slice();next[index]=Number(e.target.value);this.setRange(next);};
+  document.getElementById('opExtend').onclick=()=>{this.limit=Math.max(this.limit*2,this.range[1]*2);this.setRange([this.range[0],this.range[1]*2]);};document.getElementById('opFit').onclick=()=>this.fit();
+  this.element.addEventListener('wheel',e=>{e.preventDefault();const width=this.range[1]-this.range[0],factor=e.deltaY>0?1.25:1/1.25,mid=(this.range[0]+this.range[1])/2;this.setRange([Math.max(0,mid-width*factor/2),mid+width*factor/2]);},{passive:false});
+  this.element.addEventListener('pointermove',e=>{const r=this.element.getBoundingClientRect(),fraction=Math.max(0,Math.min(1,((e.clientX-r.left)/r.width*680-55)/560)),z=this.range[0]+fraction*(this.range[1]-this.range[0]);const info=this.getTraces().map(t=>{const s=t.samples?.find(s=>s.depth*t.scale>=z)||t.samples?.at(-1);return s?t.id+' sample '+(s.depth*t.scale).toFixed(5)+' m: A='+s.alpha.toFixed(5):'';});document.getElementById('opChartHint').textContent='Cursor '+z.toFixed(5)+' m | '+info.join(' | ');});
+ }
+ setRange(range){try{this.range=validateRange(...range);if(this.range[1]>this.limit)this.limit=this.range[1]*1.25;this.draw();}catch(e){document.getElementById('opChartHint').textContent=e.message;}}
+ focusSurface(){
+  this.fit();
+  const windows=[];
+  for(const trace of this.getTraces()){
+   const depths=depthMarkers(trace).filter(m=>m.id!=='Camera').map(m=>m.depthM).filter(Number.isFinite);
+   if(!depths.length)continue;
+   let low=Math.min(...depths),high=Math.max(...depths);
+   const radius=Math.max(high-low,Math.abs(high)*0.025,(trace.lock?.profileStep||0.01)*trace.scale*4);
+   const left=low-radius,right=high+radius;
+   const samples=trace.samples||[];
+   for(let i=1;i<samples.length;i++){
+    const a=samples[i-1],b=samples[i],x=a.depth*trace.scale,y=b.depth*trace.scale;
+    if(y>=left&&x<=right&&b.alpha-a.alpha>=1/255-1e-9){
+     low=Math.min(low,Math.max(left,x));high=Math.max(high,Math.min(right,y));
+    }
+   }
+   const margin=Math.max(radius*.2,(high-low)*.2);
+   windows.push([Math.max(0,low-margin),high+margin]);
+  }
+  if(windows.length)this.setRange([Math.min(...windows.map(w=>w[0])),Math.max(...windows.map(w=>w[1]))]);
+ }
+ fit(){const values=this.getTraces().flatMap(t=>[...(t.samples||[]).map(s=>s.depth*t.scale),...depthMarkers(t).map(m=>m.depthM)]).filter(Number.isFinite),max=values.reduce((n,v)=>Math.max(n,v),1);this.limit=max*2;this.setRange([0,max*1.02]);}
+ draw(){drawRayDerivatives(this.getTraces(),this.range);this.element.innerHTML=chartSvg(this.getTraces(),this.range);document.getElementById('opXMin').value=this.range[0];document.getElementById('opXMax').value=this.range[1];const left=document.getElementById('opMinHandle'),right=document.getElementById('opMaxHandle');left.value=1000*this.range[0]/this.limit;right.value=1000*this.range[1]/this.limit;const split=50*(this.range[0]+this.range[1])/this.limit;left.style.pointerEvents=right.style.pointerEvents='auto';left.style.clipPath=`inset(0 ${100-split}% 0 0)`;right.style.clipPath=`inset(0 0 0 ${split}%)`;document.getElementById('opRangeLimit').textContent='Drag left/right handles · available range 0–'+this.limit.toFixed(3)+' m';}
+ svg(){return chartSvg(this.getTraces(),this.range);}
+}
+
+function reportHtml(trace,range){
+ const esc=escapeXml,rows=[['Experiment',trace.id],['Dataset',trace.scene.name],['Input SHA256',trace.scene.sha256||trace.scene.id],['Click UTC',trace.lock.clickedUtc],['Camera source XYZ',trace.cameraSource?.join(', ')],['Camera viewer XYZ',trace.cameraWorld?.join(', ')],['Orientation',JSON.stringify(trace.cameraOrientation||trace.lock.cameraOrientation)],['Original ray',JSON.stringify(trace.mouseRay)],['Active functions',JSON.stringify({methods:trace.activeMethods,...trace.activeFunctions})],['Reference',JSON.stringify(trace.referenceCloud)],['Depth / scale','View-plane intersection along original ray; m/unit='+trace.scale+' (unverified)'],['Accuracy','NOT VALIDATED']];
+ const table=(headers,values)=>'<table><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+values.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v??'n/a')+'</td>').join('')+'</tr>').join('')+'</table>';
+ const photo=(record,title)=>'<h2>'+title+'</h2>'+(record?.dataUrl?.startsWith('data:image/png;base64,')?'<img alt="'+title+'" src="'+record.dataUrl+'">':'<p>'+esc(record?.status||'NOT AVAILABLE')+'</p>');
+ const data=JSON.stringify(trace).replaceAll('<','\\u003c');
+ return '<!doctype html><html lang="en"><meta charset="utf-8"><title>GS experiment '+esc(trace.id)+'</title><style>body{font:14px Arial;margin:24px;background:#18212a;color:#e6edf5}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid #65758a;padding:6px;text-align:left;overflow-wrap:anywhere}svg,img{display:block;max-width:100%;height:auto}pre{white-space:pre-wrap}h1{font-size:22px}</style><h1>GS Experiment Report</h1>'+table(['Property','Value'],rows)+chartSvg([trace],range)+'<h2>Methods and reference residuals</h2>'+table(['Method','Final source XYZ','Nearest reference source XYZ','NN distance (configured m)','RMS / sigma'],summarizeMeasurements(trace).map(r=>[r.method,r.finalSourceXYZ.join(', '),r.reference?.reference?.join(', '),r.referenceDistanceM,JSON.stringify([r.rms,r.sigma])]))+'<h2>Depth markers</h2>'+table(['Marker','D source','D configured m','Off-ray source','Source XYZ'],depthMarkers(trace).map(m=>[m.label,m.depth,m.depthM,m.offRayDistance,m.xyz.join(', ')]))+'<p>Nearest neighbours are not certified reference-surface intersections. D10/30/50/70 and finite differences are diagnostics; narrow brackets are not physical accuracy.</p><h2>Thresholds, derivative method and jumps</h2><pre>'+esc(JSON.stringify({...trace.analysis,derivatives:'Complete values preserved in embedded experiment data'},null,2))+'</pre>'+photo(trace.screenshots?.originalClick,'Original scene and clicked pixel')+photo(trace.screenshots?.identifiedPoints,'Final method and reference points')+'<h2>Failures and checks</h2><pre>'+esc(JSON.stringify({checks:trace.checks,failures:trace.measurements?.failures?.map(f=>({method:f.method,error:f.error}))},null,2))+'</pre><script type="application/json" id="gs-experiment-data">'+data+'<\/script></html>';
+}
+
+const $=id=>document.getElementById(id),workspace=newDataset('offline-workspace');let activeId=null;
+const selected=()=>workspace.experiments.filter(t=>t.visible!==false),active=()=>workspace.experiments.find(t=>t.id===activeId);
+function download(body,name,type='text/plain'){const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+function status(text){$('status').textContent=text;}
+const chart=new OpacityChart(selected),originalDraw=chart.draw.bind(chart);chart.draw=()=>{originalDraw();drawDerivatives();};
+function importExperiments(value){value=normalizeDataset(value);let added=0;for(const t of value.experiments){if(!t.surfacePick){t.surfacePick=classifySurface(t);if(t.surfacePick.status==='CANDIDATE'){const ray=t.mouseRay,m=t.lock?.snapshot?.model;if(ray&&m){const q=ray.direction.map((v,i)=>ray.origin[i]+v*t.surfacePick.depth-m[12+i]);t.surfacePick.xyz=[0,4,8].map(k=>q.reduce((sum,v,i)=>sum+v*m[k+i],0));}}}const previous=workspace.experiments.find(x=>x.id===t.id);if(previous){const key=x=>JSON.stringify([x.scene,x.lock,x.samples,x.scale,x.baselineBefore]);if(key(previous)===key(t))continue;const original=t.id;let suffix=2;while(workspace.experiments.some(x=>x.id===original+'-import-'+suffix))suffix++;t.originalExperimentId=original;t.id=original+'-import-'+suffix;}t.visible=true;t.analysis=t.analysis||deriveProfile(t.samples,.01);appendExperiment(workspace,t);activeId=t.id;added++;}return added;}
+function table(id,headers,rows){const result=document.createElement('table'),head=document.createElement('tr');for(const title of headers){const cell=document.createElement('th');cell.textContent=title;head.append(cell);}result.append(head);for(const values of rows){const row=document.createElement('tr');for(const value of values){const cell=document.createElement('td');cell.textContent=value??'n/a';row.append(cell);}result.append(row);}$(id).replaceChildren(result);}
+function image(id,record,label){$(id).hidden=!record?.dataUrl;$(id).removeAttribute('src');if(record?.dataUrl?.startsWith('data:image/png;base64,'))$(id).src=record.dataUrl;$(label).textContent=record?.status||'NOT AVAILABLE';}
+function render(){
+ $('experiments').replaceChildren();for(const t of workspace.experiments){const row=document.createElement('div');row.className='capture'+(t.id===activeId?' active':'');const box=document.createElement('input');box.type='checkbox';box.checked=t.visible!==false;box.onchange=()=>{t.visible=box.checked;chart.draw();};const button=document.createElement('button');button.textContent=t.scene.name+' | '+t.id+' | '+t.status;button.style.color=t.color;button.onclick=()=>{activeId=t.id;render();};row.append(box,button);$('experiments').append(row);}
+ const t=active();if(!t){for(const id of ['details','markers','analysis','raw'])$(id).replaceChildren();image('original',null,'originalStatus');image('identified',null,'identifiedStatus');chart.draw();return;}
+ const results=t.methodResults||summarizeMeasurements(t);table('details',['Property','Value'],[['Dataset',t.scene.name],['Input SHA256',t.scene.sha256||t.scene.id],['Experiment / group',t.id+' / '+t.lock.group],['Click UTC',t.lock.clickedUtc],['Active methods',(t.activeMethods||[]).join(', ')],['Inspector',String(t.activeFunctions?.inspector)],['Camera source XYZ',t.cameraSource?.join(', ')],['Camera viewer XYZ',t.cameraWorld?.join(', ')],['Camera orientation',JSON.stringify(t.cameraOrientation||t.lock.cameraOrientation)],['Ray',JSON.stringify(t.mouseRay)],['LOD / resource',JSON.stringify(t.lod||t.lock.snapshot)],['Reference cloud',t.referenceCloud?.name||'not loaded'],['Scale to m (unverified)',t.scale],['Profile status',t.opacityStatus||t.status],['Opacity surface picker',t.surfacePick?.status],
+ ['Transition shape',t.surfacePick?.shape],['Surface source XYZ',t.surfacePick?.xyz?.join(', ')],
+ ['Depth sampling bracket (source units)',t.surfacePick?.bracket?.join(' – ')],['Transition width (source units)',t.surfacePick?.transitionWidth],['Sampling',JSON.stringify(t.sampling)],...results.flatMap(r=>[[r.method+' final source XYZ',r.finalSourceXYZ?.join(', ')],[r.method+' NN source XYZ',r.reference?.reference?.join(', ')||'not available'],[r.method+' NN distance (configured m)',r.referenceDistanceM],[r.method+' off-ray (source units)',r.depth?.offRayDistance],[r.method+' RMS / sigma',JSON.stringify([r.rms,r.sigma])]]),...(t.measurements?.failures||[]).map(f=>[f.method+' FAIL',f.error]),['Reference surface intersection',t.referenceSurfaceIntersection?.status||'NOT ESTIMATED / NOT VALIDATED'],['Accuracy','NOT VALIDATED']]);
+ table('markers',['Marker','D source','D m configured','Off-ray source','XYZ source','A(D) evidence'],depthMarkers(t).map(m=>[m.label,m.depth,m.depthM,m.offRayDistance,m.xyz.join(', '),m.opacityInterval?(m.opacityInterval.exact?'measured ':'bracket ')+JSON.stringify(m.opacityInterval):'outside sampled domain']));
+ $('analysis').textContent=JSON.stringify({thresholds:t.analysis.thresholds,method:t.analysis.method,requestedStep:t.analysis.requestedStep,step:t.analysis.step,derivativeStatus:t.analysis.derivativeStatus,jumps:t.analysis.jumps},null,2);image('original',t.screenshots?.originalClick,'originalStatus');image('identified',t.screenshots?.identifiedPoints,'identifiedStatus');
+ const metadata={...t,analysis:{...t.analysis,derivatives:'[contains '+(t.analysis?.derivatives?.length||0)+' records]'},screenshots:Object.fromEntries(Object.entries(t.screenshots||{}).map(([k,v])=>[k,{...v,dataUrl:v.dataUrl?'[embedded PNG omitted from this text view]':null}]))};$('raw').textContent=JSON.stringify(metadata,(key,value)=>key==='grayBase64'?'[embedded grayscale omitted from text view]':value,2);
+ const views=(t.measurements?.points||[]).flatMap(p=>p.rawAcquisition?.views||[]).concat((t.measurements?.failures||[]).flatMap(p=>p.rawAcquisition?.views||[]));$('viewSelect').replaceChildren();for(const [i,v] of views.entries()){const option=document.createElement('option');option.value=i;option.textContent=v.id+' | camera '+v.pose.eye.join(', ');$('viewSelect').append(option);}$('viewSelect').onchange=()=>{const v=views[Number($('viewSelect').value)];if(!v)return;const canvas=$('viewCanvas');canvas.width=v.width;canvas.height=v.height;const context=canvas.getContext('2d'),pixels=context.createImageData(v.width,v.height),bytes=atob(v.grayBase64);for(let i=0;i<bytes.length;i++){pixels.data[i*4]=pixels.data[i*4+1]=pixels.data[i*4+2]=bytes.charCodeAt(i);pixels.data[i*4+3]=255;}context.putImageData(pixels,0,0);$('viewInfo').textContent=JSON.stringify({...v,grayBase64:'[embedded]'},null,2);};if(views.length)$('viewSelect').onchange();else{$('viewCanvas').getContext('2d').clearRect(0,0,200,200);$('viewInfo').textContent='No raw tracking images available.';}chart.draw();
+}
+function derivativeSvg(key,title){return rayDerivativeSvg(selected(),chart.range,key==='first'?1:2);}
+function drawDerivatives(){$('first').innerHTML=derivativeSvg('first','First derivative');$('second').innerHTML=derivativeSvg('second','Second derivative');}
+function hover(event){const r=event.currentTarget.getBoundingClientRect(),fraction=Math.max(0,Math.min(1,((event.clientX-r.left)/r.width*680-55)/560)),z=chart.range[0]+fraction*(chart.range[1]-chart.range[0]);const rows=['Cursor '+z.toPrecision(9)+' configured m'];for(const t of selected()){const sample=t.samples.reduce((a,b)=>!a||Math.abs(b.depth*t.scale-z)<Math.abs(a.depth*t.scale-z)?b:a,null),d=t.analysis?.derivatives?.reduce((a,b)=>!a||Math.abs(b.depth*t.scale-z)<Math.abs(a.depth*t.scale-z)?b:a,null);rows.push(t.id+' | measured sample: '+JSON.stringify(sample)+' | closest derivative grid: '+JSON.stringify(d));}$('cursor').textContent=rows.join('\n');}
+for(const id of ['opChart','first','second'])$(id).addEventListener('pointermove',hover);
+$('files').onchange=async e=>{let added=0;const errors=[];for(const file of e.target.files){try{added+=importExperiments(JSON.parse(await file.text()));}catch(error){errors.push(file.name+': '+error.message);}}render();chart.fit();status('Imported '+added+' experiments. '+errors.join(' | '));e.target.value='';};
+$('clear').onclick=()=>{workspace.experiments=[];activeId=null;chart.setRange([0,1]);render();status('Workspace cleared. Original files unchanged.');};
+$('save').onclick=()=>download(JSON.stringify(workspace,null,2),'GS-analysis-workspace.gsexp','application/json');$('csv').onclick=()=>download(samplesTable(selected()),'GS-opacity-samples.csv','text/csv');$('points').onclick=()=>download(pointsCsv(selected()),'GS-points.csv','text/csv');$('svg').onclick=()=>download(chart.svg(),'GS-opacity.svg','image/svg+xml');
+$('saveActive').onclick=()=>{const t=active();if(!t)return;const one=newDataset(t.id);appendExperiment(one,t);download(JSON.stringify(one,null,2),t.id+'.gsexp','application/json');};
+$('report').onclick=()=>{const t=active();if(t)download(reportHtml(t,chart.range),t.id+'-report.html','text/html');};
+const csv=rows=>rows.map(row=>row.map(v=>v==null?'':'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+$('markerCsv').onclick=()=>download(csv([['experiment','dataset','marker','D_source','D_m_configured','off_ray_source','X_source','Y_source','Z_source','method_NN_distance_m_configured','camera_X_source','camera_Y_source','camera_Z_source'],...selected().flatMap(t=>depthMarkers(t).map(m=>[t.id,t.scene.name,m.label,m.depth,m.depthM,m.offRayDistance,...m.xyz,m.id==='Picker'?t.referenceAtPick?.distance*t.scale:m.id==='AutoTriangulate'?t.measurements?.points?.find(p=>p.method==='Complete')?.reference?.distance*t.scale:null,...(t.cameraSource||[null,null,null])]))]),'GS-depths-errors.csv','text/csv');
+$('analysisCsv').onclick=()=>download(csv([['experiment','kind','depth_source','first','second','start_source','end_source','delta_alpha','step_source'],...selected().flatMap(t=>[...(t.analysis?.derivatives||[]).map(d=>[t.id,'derivative',d.depth,d.first,d.second,null,null,null,t.analysis.step]),...(t.analysis?.jumps||[]).map(j=>[t.id,'possible_jump',null,null,null,j.start,j.end,j.deltaAlpha,t.analysis.step])])]),'GS-derivatives-jumps.csv','text/csv');
+$('derive').onclick=()=>{try{for(const t of workspace.experiments)t.analysis=deriveProfile(t.samples,Number($('step').value));render();status('Derivatives recomputed; raw measured samples retained.');}catch(e){status(e.message);}};
+$('focus').onclick=()=>{const values=selected().flatMap(t=>[...depthMarkers(t).filter(m=>m.id!=='Camera').map(m=>m.depthM),...(t.analysis?.jumps||[]).flatMap(j=>[j.start*t.scale,j.end*t.scale])]).filter(Number.isFinite);if(values.length){const min=values.reduce((a,b)=>Math.min(a,b),Infinity),max=values.reduce((a,b)=>Math.max(a,b),-Infinity),pad=Math.max(.05,(max-min)*.2);chart.setRange([Math.max(0,min-pad),max+pad]);}};
+for(const [id,factor] of [['zoomIn',.5],['zoomOut',2]])$(id).onclick=()=>{const [a,b]=chart.range,mid=(a+b)/2,width=(b-a)*factor;chart.setRange([Math.max(0,mid-width/2),mid+width/2]);};render();
+</script></body></html>

@@ -1,0 +1,9 @@
+<Project>
+ <!-- no debug file and no local folder names in the compiled files -->
+ <PropertyGroup>
+  <DebugType>none</DebugType>
+  <Deterministic>true</Deterministic>
+  <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=/raypick</PathMap>
+  <RestoreConfigFile>$(MSBuildThisFileDirectory)HostPortable\NuGet.Config</RestoreConfigFile>
+ </PropertyGroup>
+</Project>

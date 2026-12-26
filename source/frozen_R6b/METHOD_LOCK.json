@@ -1,0 +1,21 @@
+{
+ "status": "FROZEN",
+ "note": "SHA-256 of the sources of this method. The method does not change; only comments were edited.",
+ "source_sha256": {
+  "precision_picker_r6b.py": "beec0c5762e893ed8235c3b0e4d40be3be15d15d15f2a474dc0bcbcc752cbed1",
+  "policy_r6b.py": "d8e8e986a22f3df4b235343fe7600049b3ff87b27c69be73687cf3e588c9cc61",
+  "r5_core.py": "8bdb685ac1dd767f682caf36fa2ff15835750d20c6a211d464109dcccbdbc0a5",
+  "policy_r5.py": "cbb4f721377064106ded383b5812169005e7d5a02a511e2a075c5dde2007d648",
+  "frozen/adaptive_shape.py": "87d307bf35e52f45bbbfbe361a6e7ab24f0d91286c33ff00d2675ce69ff02661",
+  "frozen/basis.py": "5e72eff6cf9b027b65d68c1b9539268e405124b82e1dbb2b89ab2143c8d4aada",
+  "frozen/shape_depth.py": "568785b5491f3f9c0e26b27f1856b8748b8513ec8a592704d09c3834404eb9cc",
+  "frozen/strata_guard_fast.py": "5ccbb5da512e138c41b4a4fd0f520270a296a2dd17a529d14b90302a7f3259f0",
+  "frozen/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "frozen/r2/density.py": "ab0154bb7807c68cb4c98f1cda4f6cd81ce3f95e953313cb696ad391dc5eac9a",
+  "frozen/r2/front_picker.py": "9a7bd8a82cc9752454a91d8a2c34454ada477bf4f2acb25666b43548623e53f9",
+  "frozen/r2/optical.py": "4010baba5efe9d4a30f19e9951c034069958dc0df1ccd81113d7692a380737a8",
+  "frozen/r2/pair_policy.py": "5307dcac306c12aeee029d2653c2faf1967a404d1b67cb2e69d88ba37d306708",
+  "frozen/r2/picker.py": "1a2fa604df1b890c1f02b70903247c5777cc5ca52507642fc43653c264a2d497",
+  "frozen/r2/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ }
+}

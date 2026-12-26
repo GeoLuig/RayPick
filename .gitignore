@@ -1,0 +1,27 @@
+# written by the app
+cache/
+_gspicker_cache/
+logs/
+recordings/
+sessioni/
+viewer/runtime.json
+viewer/app/probe-endpoint.json
+__pycache__/
+
+# local catalogues and settings
+viewer/datasets.local.json
+*.local.json
+
+# compiled files and bundled runtimes: they are in the Release package
+runtime/
+build/
+lrp/build/
+*.exe
+*.dll
+*.pyd
+*.pdb
+*.obj
+viewer/*.deps.json
+viewer/*.runtimeconfig.json
+centre-engine/
+nuovo_picker/native/

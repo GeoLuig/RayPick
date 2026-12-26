@@ -1,0 +1,32 @@
+/* Column of boxes over the view, and About window */
+.np4-stack{position:fixed;left:calc(var(--dock,0px) + 12px);top:calc(var(--toolsBottom,var(--toolsHeight,51px)) + 10px);z-index:330;
+  display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none;max-width:calc(100vw - var(--dock,0px) - 24px)}
+.np4-stack>*{pointer-events:auto}
+.np4-stack>#np2ModeBadge,.np4-stack>#np1BlindBar,.np4-stack>#np1Closing{position:static!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;margin:0!important}
+.np4-stack>#np1Closing{width:min(460px,calc(100vw - var(--dock,0px) - 24px))}
+.np4-stack>[hidden]{display:none!important}
+.np-brand{cursor:pointer}
+.np4-about{max-width:420px;padding:16px 18px;border-radius:12px;background:#12161cf7;border:1px solid var(--np-line-2);color:var(--np-text);font:13px/1.45 var(--np-font)}
+.np4-about::backdrop{background:#0006}
+.np4-about header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.np4-about header strong{font:650 15px var(--np-font)}
+.np4-about footer{display:flex;justify-content:flex-end;margin-top:10px}
+.np4-about code{font:12px ui-monospace,Consolas,monospace}
+/* toolbar in a narrow window (below 1100 px) */
+#toolbar.np4-narrow .np-row1{gap:3px!important}
+#toolbar.np4-narrow .np-row1 .np-group{gap:2px!important;padding-left:2px!important;padding-right:2px!important}
+#toolbar.np4-narrow .np-row1 button,#toolbar.np4-narrow .np-row1 summary{padding-left:5px!important;padding-right:5px!important}
+#toolbar.np4-narrow #sessionStatus,#toolbar.np4-narrow .np-tol .np-unit{display:none!important}
+#toolbar.np4-narrow #inspector>span:not(.np3-ico){display:none!important}
+/* Never show an incomplete interface silently. Until the interface is installed (body.np4-ready) the base page is
+   invisible (visibility: the layout stays, the toolbar sizes do not change) and only the start box is shown; if the
+   start fails, the box says why. With ?debug (body.np-debug) the base page stays visible. */
+body:not(.np4-ready):not(.np-debug)>*:not(#np4Boot){visibility:hidden!important}
+.np4-boot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:#15181d;color:#e8ecf2;font:14px/1.45 "Segoe UI",system-ui,sans-serif;text-align:center;padding:24px}
+.np4-boot strong{font:650 18px "Segoe UI",system-ui,sans-serif}
+.np4-boot #np4BootText{max-width:640px}
+.np4-boot #np4BootHint,.np4-boot #np4BootLog{max-width:640px;color:#aab3c0;font-size:12.5px}
+body.np4-ready .np4-boot,body.np-debug:not(.np4-boot-failed) .np4-boot{display:none}
+body.np-debug.np4-boot-failed .np4-boot{inset:auto 12px 12px auto;max-width:520px;border:1px solid #c55;border-radius:10px}
+body.np4-boot-failed .np4-boot #np4BootText{color:#ffb4b4}

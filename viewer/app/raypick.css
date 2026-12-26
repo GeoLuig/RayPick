@@ -1,0 +1,164 @@
+/* layer bar, two references side by side */
+#rpLayers{position:fixed;z-index:96;left:calc(var(--dock,0px) + 26px);top:112px;display:flex;flex-direction:column;gap:5px;padding:5px;border-radius:11px;background:#12161ceb;border:1px solid var(--np-line-2);box-shadow:0 8px 24px #0007}
+body:not(.withDepth) #rpLayers{left:26px}
+#rpLayers button{display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:8px;border:1px solid transparent;background:transparent;color:#aeb8c2;cursor:pointer}
+#rpLayers button:hover:not(:disabled){background:#ffffff14}
+#rpLayers button[aria-pressed=true]{color:#0b0e12;background:#e6ebf0}
+#rpLayers button[aria-pressed=true]:hover:not(:disabled){background:#fff}
+#rpLayers button:disabled{color:#59636d;opacity:.55;cursor:default;background:transparent}
+#rpLayers button:focus-visible{outline:2px solid #7cc4ff;outline-offset:1px}
+#rpLayers .rp-mode{border-top:1px solid var(--np-line-2);border-radius:0 0 8px 8px;color:#e6ebf0}
+#rpLayers [hidden]{display:none}
+
+/* ε stays lower case in the headings */
+.np2-cards-head{text-transform:none}
+.np-stats-table th{text-transform:none}
+
+/* ---- one size for every button (request of 20 December): height --rp-b, icon buttons square, method buttons as wide as their text (request of 23 December).
+   Rows of a list (sessions, cards) and the controls of the SuperSplat viewer at the bottom are not buttons of this set. ---- */
+:root{--rp-b:30px;--rp-r:7px}
+:is(dialog,.np-floating,.np-closing,#depthDock,#inspection,.np-pop,.np-blind-bar,#ri) button:not(.np2-res-row){box-sizing:border-box;height:var(--rp-b)!important;min-height:0!important;padding:0 12px!important;margin-top:0!important;margin-bottom:0!important;border-radius:var(--rp-r)!important;font:500 12.5px/1 var(--np-font)!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap}
+:is(dialog,.np-floating,.np-closing,#depthDock,#inspection,.np-pop,.np-blind-bar,#ri) button[hidden]{display:none!important}
+:is(.np-floating,.np-closing) button:not(.np2-res-row,.np-primary,.np-float-x,.np2-res-judge button){color:var(--np-text);background:#ffffff0a;border:1px solid var(--np-line-2)}
+:is(.np-floating,.np-closing) button:not(.np2-res-row,.np-primary,.np-float-x,.np2-res-judge button):hover{background:#ffffff1c}
+:is(dialog,.np-floating) :is(select,input[type=text],input[type=number],input:not([type])){box-sizing:border-box;height:var(--rp-b);padding-top:0;padding-bottom:0}
+/* toolbar: 30 px inside its groups; its total height stays 51 px */
+#toolbar.np1.np3 :is(.np-group>button,details.np-menu>summary,.np-method button){box-sizing:border-box;height:var(--rp-b)!important;font-size:12.5px;border-radius:var(--rp-r)}
+#toolbar.np1.np3 .np-menu :is(.np-menu-body,.np-menu-items,div)>button{min-height:var(--rp-b)}
+#toolbar.np1.np3 .np-method button[data-tool]{width:auto;padding:0 10px!important;gap:6px;font-weight:650;justify-content:center;white-space:nowrap;flex:none}
+/* the mark (dot or tick) keeps its place, so the bar does not move when a method is switched on or off */
+#toolbar.np1.np3 .np-method button[data-tool]::before{flex:none;box-sizing:border-box}
+#toolbar.np1.np3 .np-method:has(button[data-tool][aria-pressed=true]) button[data-tool]::before{width:9px;display:inline-flex;justify-content:center}
+#toolbar.np1.np3.np-compact-2 .np-method button[data-tool],#toolbar.np4-narrow .np-method button[data-tool]{padding:0 7px!important}
+#toolbar.np1.np3 .np-method .np-gear{width:var(--rp-b);padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+/* icon buttons: square */
+#toolbar.np1.np3 .np3-icons>button,#toolbar.np1.np3 .np3-icons>details>summary.np3-icon,#rpLayers button,:is(dialog,.np-floating,#inspection,#depthDock) button.np-float-x{width:var(--rp-b)!important;height:var(--rp-b)!important;padding:0!important;flex:none}
+#rpLayers button svg{width:18px;height:18px}
+/* entries of the eye menu: full rows like the other menus (they were squeezed to 32 px) */
+#toolbar.np1.np3 .np3-icons details .np-menu-body button,#toolbar.np1.np3 .np3-icons details>:not(summary) button{width:100%!important;height:var(--rp-b)!important;padding:0 10px!important;justify-content:flex-start!important;white-space:nowrap}
+#toolbar.np1.np3 #cancel{height:var(--rp-b)}
+/* dark native controls (scroll bars, lists, fields) in the panels */
+body{color-scheme:dark}
+:is(.np-floating,.np-closing) :is(select,input:not([type=checkbox],[type=radio],[type=range])){color:var(--np-text);background:#0b0e13;border:1px solid var(--np-line-2);border-radius:var(--rp-r)}
+
+/* a stopped service */
+#rpService{position:fixed;z-index:9000;top:64px;left:50%;transform:translateX(-50%);max-width:min(560px,92vw);display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:8px;background:#2b1d1d;color:#fff;border:1px solid #d9534f;box-shadow:0 8px 30px #000a;font:13px/1.4 system-ui,sans-serif}
+#rpService[hidden]{display:none}#rpService div{display:flex;gap:8px}
+#rpService button{height:30px;padding:0 14px;border-radius:6px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;cursor:pointer}#rpService .rp-restart{background:#c9443f;border-color:#c9443f;font-weight:600}#rpService button:disabled{opacity:.5}
+
+/* ================================================================ table, charts, menus, windows */
+/* table of the methods: only the columns that have something to say (--cols written by the interface script) */
+.np2-cards-head,.np2-card>summary{grid-template-columns:var(--cols)!important}
+.np2-card>summary .np2-cls{justify-self:end}
+.np2-cls.none{background:none!important;border-color:transparent!important;color:var(--np-text)!important}
+.rp-why{grid-column:2/-1;text-align:right;color:var(--np-muted);font-size:12px}
+.rp-why.program{color:#ff9a94}
+.rp-ref{padding:6px 10px!important;font-size:12px}
+.np2-axes[hidden]{display:none!important}
+.rp-ref #np1RefSummary{color:var(--np-muted)}
+.rp-ref #np1RefSummary[data-tone=ok]{color:#43d269}
+.rp-ref #np1RefSummary[data-tone=bad],.rp-ref #np1RefSummary[data-tone=warn]{color:#ffb648}
+.rp-agree{color:var(--np-muted);font-size:12px}
+.rp-agree[hidden]{display:none}
+/* charts: one line of legend with the symbols */
+.rp-legend{display:flex;flex-wrap:wrap;gap:2px 12px;margin:2px 0 6px;font:11px/1.4 var(--np-font);color:var(--np-muted)}
+.rp-legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.rp-legend i{display:inline-block;flex:none}
+.rp-legend .k-band i{width:14px;height:9px;background:#43d26933;border:1px solid #43d26955}
+.rp-legend .k-ray i{width:0;height:11px;border-left:1.5px dashed #a2bdd8}
+.rp-legend .k-pt i{width:9px;height:9px;border-radius:50%;background:var(--ink,#fff);border:1.5px solid #fff}
+.rp-legend .k-x i{width:10px;height:0;border-top:2px solid var(--ink,#fff)}
+.np-ray .rp-ptmark{stroke:#fff;stroke-width:1.5px}
+.np-ray .np-layer-mark.rp-out{fill:none}
+/* controls of the SuperSplat Viewer: only orbit and fly stay */
+:is(.sse-settings,.sse-settingsPanel,.sse-controlsButton,.sse-controlsPanel,.sse-info,.sse-infoPanel,.sse-enterFullscreen,.sse-exitFullscreen){display:none!important}
+body:not(.np-debug) :is(.sse-play,.sse-pause,.sse-timelineContainer){display:none!important}
+/* menus: every row on one line, aligned to the left edge; two-line rows for Sessions */
+#toolbar.np1.np3 .np-menu-body{width:max-content;min-width:200px;max-width:min(420px,calc(100vw - 16px))}
+#toolbar.np1.np3 .np-menu-body .np-check,#toolbar.np1.np3 .np-menu-body .np-field{white-space:nowrap}
+#toolbar.np1.np3 .np-menu-body .np-check{display:flex;align-items:center;gap:6px;height:var(--rp-b);padding:0 10px}
+#toolbar.np1.np3 .np-menu-body button.rp-two{height:auto!important;min-height:44px!important;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:6px 10px!important;white-space:nowrap}
+#toolbar.np1.np3 .np-menu-body button.rp-two small{font:400 11.5px/1.3 var(--np-font);color:var(--np-muted)}
+#toolbar.np1.np3 summary.rp-icontext{display:inline-flex;align-items:center;gap:6px}
+#toolbar.np1.np3 summary.rp-icontext svg{width:15px;height:15px}
+#toolbar.np1.np3.np-compact-2 summary.rp-icontext svg{display:none}
+#toolbar.np1.np3 .np3-icons>button:disabled{opacity:.4;cursor:default}
+#toolbar.np1.np3 #np1OptionsOpen{display:inline-flex;align-items:center;justify-content:center}
+#upAxisSelect{min-width:170px}
+/* Options and settings of the methods: explanation always visible, groups, developer options closed */
+.rp-opt-group{grid-column:1/-1;margin:8px 0 0;font:650 12.5px var(--np-font);color:var(--np-text);border-top:1px solid var(--np-line);padding-top:8px}
+.np-opt-grid>.rp-opt-group:first-child{border-top:0;padding-top:0;margin-top:0}
+.rp-opt-warn{grid-column:1/-1;margin:0;padding:5px 9px;border-left:3px solid #ffb648;background:#ffb64814;color:#ffd79a;font:12px/1.4 var(--np-font)}
+.rp-opt-adv{grid-column:1/-1;margin-top:8px;border-top:1px solid var(--np-line);padding-top:8px}
+.rp-opt-adv>summary{cursor:pointer;font:650 12.5px var(--np-font);color:var(--np-text);margin-bottom:6px}
+.np-opt-help{font-size:11.5px}
+.np-pop{width:min(460px,calc(100vw - 16px))}
+/* confirmation, coordinates, Export */
+.rp-ask{max-width:420px;padding:16px 18px;border:1px solid var(--np-line-2);border-radius:12px;background:#12161c;color:var(--np-text);font:13px/1.45 var(--np-font)}
+.rp-ask::backdrop{background:#0007}
+.rp-ask p{margin:0 0 6px}.rp-ask p:first-child{font-weight:650;font-size:14px}
+.rp-ask footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+:is(dialog,.np-floating) button.rp-danger{color:#fff!important;background:#b8322e!important;border:1px solid #d9534f!important}
+.rp-coords{z-index:101;padding:8px 10px;border:1px solid var(--np-line-2);border-radius:10px;background:#12161cf2;color:var(--np-text);font:12.5px/1.5 var(--np-font)}
+.rp-coords[hidden]{display:none}
+.rp-coords-head{display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:move}
+.rp-coords-head .np-muted{font-size:11.5px;flex:1}
+.rp-coords-row{display:grid;grid-template-columns:12px 40px auto;align-items:center;gap:6px}
+.rp-coords-row i{width:10px;height:10px;border-radius:50%}
+.rp-coords-row span{font-variant-numeric:tabular-nums;white-space:nowrap;user-select:text}
+#ri.rp-export{position:fixed!important;top:calc(var(--toolsBottom,51px) + 10px)!important;right:12px!important;left:auto!important;bottom:auto!important;width:min(430px,calc(100vw - 24px));height:auto;min-width:0;min-height:0;max-height:calc(100vh - 90px);resize:none;overflow:auto;z-index:340;padding:12px 14px;border-radius:12px;background:#12161cf7;box-shadow:0 10px 32px #0009}
+#ri.rp-export header{display:flex;align-items:center;justify-content:space-between;cursor:default;margin:0 0 4px}
+#ri.rp-export header strong{font:650 15px var(--np-font)}
+#ri.rp-export section{padding:8px 0;border-top:1px solid var(--np-line)}
+#ri.rp-export h3{margin:0 0 4px;font:650 13px var(--np-font)}
+#ri.rp-export p{margin:4px 0;font-size:12px}
+.rp-export-row{display:flex;flex-wrap:wrap;gap:6px}
+.rp-export-pick{display:flex;gap:12px;align-items:center;margin:4px 0}
+.rp-export-pick label{display:flex;align-items:center;gap:6px;font-size:12px!important}
+.rp-export-pick select{width:auto!important;min-width:86px}.rp-export-pick label:last-child{flex:1}
+.np-opt-mrow{font-size:12.5px}.rp-export-pick input{flex:1;min-width:60px}
+#rpExportDelete{display:flex;justify-content:flex-end}
+/* About and help */
+.np4-about{max-width:640px;max-height:88vh;overflow:auto}
+.np4-about header{justify-content:flex-start}.np4-about header .np-float-x{margin-left:auto}
+.np4-about h3{margin:12px 0 4px;font:650 13px var(--np-font)}
+.np4-about a{color:#7cc4ff}
+.np4-about footer{align-items:center;justify-content:space-between;gap:10px;font-size:11.5px}
+.rp-about{display:grid;grid-template-columns:90px 1fr;gap:4px 10px;margin:8px 0}
+.rp-citation{user-select:text}
+.rp-about dt{color:var(--np-muted)}.rp-about dd{margin:0}
+.rp-todo{color:#ffd79a}
+.rp-libs{width:100%;border-collapse:collapse}
+.rp-libs td{padding:2px 6px 2px 0;border-bottom:1px solid var(--np-line);font-size:12.5px}
+.rp-libs td:last-child{text-align:right;padding-right:0}
+#rpLicense{max-height:260px;overflow:auto;white-space:pre-wrap;padding:8px;border:1px solid var(--np-line);border-radius:8px;background:#0b0e12;font:11px/1.4 ui-monospace,Consolas,monospace}
+.np2-help{max-width:min(820px,94vw);max-height:90vh;overflow:auto}
+.rp-help-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 24px}
+@media (max-width:760px){.rp-help-cols{grid-template-columns:1fr}}
+
+.np2-help .np3-help-keys td:last-child{white-space:normal}
+.np2-help .np3-help-keys{table-layout:auto}
+
+/* the labels of the Record window had the margin of the vendor's style: the Start button was cut on a 1080 px screen */
+.np-record label{margin:0}
+/* the layer bar is the last box of the column at the top left: nothing covers it */
+.np4-stack>#rpLayers{position:static;order:9}
+/* small windows and 150 %: nothing out of the window, nothing cut */
+.np-record{max-height:calc(100vh - 32px)}
+.np-record .np-rec-methods{gap:4px 6px}
+#toolbar.np1.np3 details.np-menu>.np-menu-body{max-height:calc(100vh - 60px);overflow-y:auto}
+#toolbar.np1.np3 .np3-project .np-ref{max-width:200px}
+#depthDock .np-layerbox .np-muted{white-space:normal;overflow:visible;text-overflow:clip}
+/* «…» of the narrow windows: one column, the submenus open in place under their name, over the boxes of the view */
+#toolbar.np1.np3{z-index:340}
+#toolbar.np1.np3 .np3-more>.np-menu-body{width:min(340px,calc(100vw - 16px));gap:4px;overflow-x:hidden}
+#toolbar.np1.np3 .np3-more .np-menu-body>.np-group{flex-wrap:wrap;height:auto;width:100%;max-width:none;box-sizing:border-box;margin:0;padding:0;border:0;background:none}
+#toolbar.np1.np3 .np3-more .np-menu-body details.np-menu{height:auto;position:static;width:auto}
+#toolbar.np1.np3 .np3-more .np-menu-body details.np-menu[open]{flex:1 1 100%;width:100%}
+#toolbar.np1.np3 .np3-more .np-menu-body details.np-menu>.np-menu-body{position:static;width:auto;min-width:0;max-width:none;max-height:none;overflow:visible;margin:4px 0;box-sizing:border-box}
+#toolbar.np1.np3 .np3-more .np-ref{max-width:230px}
+#toolbar.np1.np3 .np3-more .np-menu-body details.np-menu>summary::after{content:none!important}
+/* the Cancel button of the first-loading panels follows the app style; the E57 state goes under the title of the panel */
+.np-cloudjob>button{align-self:flex-end;height:30px;padding:0 14px;border-radius:6px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font:600 12px var(--np-font);cursor:pointer}
+.np-cloudjob>button:hover{background:#ffffff26}
+#toolbar.np1 #referenceBadge{top:calc(100% + 34px)}

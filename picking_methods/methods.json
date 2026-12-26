@@ -1,0 +1,5 @@
+{
+  "methods": [
+    {"file": "example_median.py", "abbreviation": "MEDX", "name": "Median depth, rewritten as an added method (example)", "color": "#c7b8ff", "enabled": false}
+  ]
+}

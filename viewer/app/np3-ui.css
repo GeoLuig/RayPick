@@ -1,0 +1,79 @@
+/* Styles of the toolbar, cards and windows. */
+/* while Ctrl or Space is held (or in fixed Measure mode with M) the cursor over the scene is a crosshair */
+body.np3-measure canvas{cursor:crosshair!important}
+/* closing window, session name below the short line */
+.np-closing .np-closing-name{font-size:11.5px;color:var(--np-muted,#9aa3ab);margin-top:2px;word-break:break-all}
+
+/* a single toolbar that does not wrap (extra items go in the «…» menu) */
+/* height 51 px (not 48): the scene starts at --toolsHeight, a whole number; 51 = 91 - 5 x 8 has the same remainder as the
+   older 91 px toolbar on the 0.8 CSS px grid (1 pixel at DPR 1.25), so the canvas can have the same size as in old sessions
+   (exact Replay) */
+#toolbar.np1.np3{gap:0;padding:7px 10px 8px;height:51px;min-height:51px;max-height:51px;box-sizing:border-box}
+#toolbar.np1.np3 .np-row1{flex-wrap:nowrap;overflow:visible;min-width:0;gap:6px}
+#toolbar.np1.np3 .np-row2{display:none!important}
+#toolbar.np1.np3 .np-brand{padding:0 4px 0 0;gap:5px}
+#toolbar.np1.np3 .np-brand strong{font-size:12.5px}
+#toolbar.np1.np3 .np-group{flex:none}
+#toolbar.np1.np3 .wbTools{flex:none}
+#toolbar.np1.np3 .np3-project .np-ref{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
+#toolbar.np1.np3 .np-method button[data-tool]{padding:0 8px}
+#toolbar.np1.np3 .np3-icons{border:0;background:transparent;padding:0;gap:2px}
+#toolbar.np1.np3 .np3-icons button,#toolbar.np1.np3 .np3-icons summary.np3-icon{width:32px;height:32px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:7px}
+#toolbar.np1.np3 summary.np3-icon{list-style:none;cursor:pointer;color:var(--np-text,#e8ecef)}
+#toolbar.np1.np3 summary.np3-icon::-webkit-details-marker{display:none}
+#toolbar.np1.np3 summary.np3-icon::after{content:none!important}
+#toolbar.np1.np3 .np3-icons .np-menu-body{left:auto;right:0}
+#toolbar.np1.np3 .np3-more .np-menu-body{min-width:240px}
+#toolbar.np1.np3 .np3-more .np-menu-body > .np-group{display:flex;margin:2px 0}
+#toolbar.np1.np3 .np3-more .np-menu-body .np-menu-body{position:static;box-shadow:none;margin:2px 0 4px 8px}
+#toolbar.np1.np3 #np2HelpButton{width:32px;height:32px}
+/* the ⚙ of each method is always visible and clickable, also on an active method (there it would be dark on dark) */
+#toolbar.np1 .np-method .np-gear{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;color:var(--ink)!important}
+#toolbar.np1 .np-method:has(button[data-tool][aria-pressed=true]) .np-gear{color:#101418!important}
+#toolbar.np1 .np-method:has(button[data-tool][aria-pressed=true]) .np-gear:hover{background:#10141826!important}
+/* Inspector clearly visible */
+#toolbar.np1.np3 .np3-inspect{border:0;background:transparent;padding:0}
+#toolbar.np1.np3 #inspector{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px!important;border:1.5px solid #e8ecef!important;border-radius:8px;
+  background:transparent!important;color:#f4f6f8!important;font-weight:650}
+#toolbar.np1.np3 #inspector .np3-ico{display:inline-flex}
+#toolbar.np1.np3 #inspector[aria-pressed=true]{background:#e8ecef!important;color:#101418!important}
+/* Record clearly visible */
+#toolbar.np1.np3 #sessionRecord.np3-record{border:1.5px solid #ff4d5e!important;font-weight:650;height:32px}
+/* arrow on the edge of the side panel */
+.np3-dock-arrow{position:fixed;z-index:320;top:calc(var(--toolsBottom,var(--toolsHeight,50px)) + 46%);left:calc(var(--dock,0px) - 1px);width:18px;height:44px;padding:0;
+  border:1px solid var(--np-line-2,#3a424b);border-left:0;border-radius:0 8px 8px 0;background:#12161ce6;color:#e8ecef;font:600 16px/1 var(--np-font,system-ui);cursor:pointer}
+.np3-dock-arrow.np3-closed{left:0}
+.np3-dock-arrow:hover{background:#1c232b}
+/* Statistics inside Open session */
+.np2-results header .np3-res-stats{margin-left:auto;margin-right:6px;height:26px;padding:0 10px}
+/* recording status: as wide as its text (with a single toolbar no fixed width is needed) */
+#toolbar.np1.np3 #sessionStatus{width:auto;min-width:0;max-width:140px}
+#toolbar.np1.np3 #sessionStatus:empty{display:none}
+#toolbar.np1.np3.np3-compact-3 .np-tol .np-unit,#toolbar.np1.np3.np3-compact-3 .np-brand .np-ver{display:none}
+#toolbar.np1.np3.np-compact-2 .np-method button[data-tool]{padding:0 6px}
+
+/* ---------------------------------------------------------------- texts */
+/* the SuperSplat chart in the SuperSplat color, as the LRP chart is in the LRP color */
+.np-ray.np-opac .np-bar{fill:#ffbd28;opacity:.85}
+.np-ray.np-opac .np-cum{stroke:#ffbd28}
+/* reference check in one line, colored by its result */
+#np1RefSummary[data-tone="ok"]{color:#43d269}
+#np1RefSummary[data-tone="bad"]{color:#ff6b6b}
+#np1RefSummary[data-tone="warn"]{color:#ffb648}
+#np1RefSummary{text-transform:none;letter-spacing:0}
+#referenceValidation{white-space:pre-line;font:12px/1.5 var(--np-font);color:var(--np-muted,#9aa3ab)}
+/* the message line does not stay empty over the scene */
+#readout:empty{display:none}
+#readout a{color:inherit;pointer-events:auto}
+/* «Saved ✓» with the folder icon */
+.np-stats-saved{margin:6px 0 0;color:#43d269;font-weight:600;display:flex;align-items:center;gap:6px}
+.np-stats-folder{padding:0 6px;min-height:22px;line-height:20px}
+/* compact help */
+.np2-help .np3-help-keys td:first-child{white-space:nowrap;font-weight:600;padding-right:14px}
+.np2-help .np3-help-sym{display:flex;flex-wrap:wrap;gap:4px 14px}
+/* the line of the weak second surface is in the card */
+.np-card > .np-weak{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0;font:12.5px var(--np-font)}
+.np-card > .np-weak .np-k{color:var(--np-muted);flex:none}
+.np-card > .np-weak .np-v{text-align:right}
+/* readable σ label inside the AutoTriangulate bar (white with a dark outline) */
+.np-ray text.np-tick.np2-inbar{fill:#fff;font-weight:700;paint-order:stroke;stroke:#0b1a24;stroke-width:3px;stroke-linejoin:round}

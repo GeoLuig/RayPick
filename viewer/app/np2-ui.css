@@ -1,0 +1,76 @@
+/* RayPick: minimal interface. Display only. */
+
+/* removed elements: they stay in the DOM (np2-ui.mjs), hidden; delete this rule to show them all again */
+.np2-removed{display:none!important}
+
+/* method buttons: on = filled with the colour of the method and ✓; off = dashed grey outline */
+#toolbar.np1 .np-method:has(button[data-tool][aria-pressed=true]){background:var(--ink);border-color:var(--ink)}
+#toolbar.np1 .np-method:has(button[data-tool][aria-pressed=true]) button[data-tool]{color:#101418;font-weight:650}
+#toolbar.np1 .np-method:has(button[data-tool][aria-pressed=true]) button[data-tool]::before{content:"✓";width:auto;height:auto;border-radius:0;background:none;box-shadow:none;font-weight:800;color:#101418}
+#toolbar.np1 .np-method:has(button[data-tool][aria-pressed=true]) .np-gear{color:#101418}
+#toolbar.np1 .np-method:has(button[data-tool][aria-pressed=false]){background:transparent;border:1px dashed #5b646d}
+#toolbar.np1 .np-method:has(button[data-tool][aria-pressed=false]) button[data-tool]{color:#7d8790}
+#toolbar.np1 .np-method:has(button[data-tool][aria-pressed=false]) button[data-tool]::before{background:transparent;box-shadow:inset 0 0 0 1.5px #7d8790}
+
+/* «?» button and help page */
+.np2-help-btn{width:30px;height:30px;border-radius:50%;font:700 14px var(--np-font);padding:0}
+.np2-help{max-width:min(760px,92vw);color:var(--np-text);background:#12161c;border:1px solid var(--np-line-2);border-radius:12px;padding:0}
+.np2-help form{padding:14px 18px 18px}
+.np2-help header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.np2-help h3{font:650 13px var(--np-font);margin:14px 0 6px;color:var(--np-accent)}
+.np2-help p,.np2-help td,.np2-help th{font:12.5px/1.45 var(--np-font)}
+.np2-help table{border-collapse:collapse;width:100%}
+.np2-help td,.np2-help th{border-bottom:1px solid var(--np-line);padding:4px 8px;text-align:left;vertical-align:top}
+.np2-sw{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin:0 4px 0 2px;vertical-align:-1px}
+
+/* message line: × beside it (the line does not receive the mouse) */
+.np2-readout-x{position:fixed;z-index:102;width:20px;height:20px;border-radius:50%;padding:0;line-height:18px;font:600 13px var(--np-font);
+  background:#0b0e12d9;border:1px solid var(--np-line-2);color:var(--np-muted);cursor:pointer}
+.np2-readout-x:hover{color:var(--np-text)}
+#readout.np2-readout-hidden{display:none!important}
+
+/* axis triad at the bottom right, above the vendor buttons */
+.np2-axes{left:auto!important;right:14px!important;bottom:74px!important}
+
+/* side panel: no explanation lines under the charts, the legend is in the «?» page */
+#np1Results .np-ray-note,#np1Results .np-ray-legend{display:none}
+#np1Results .np-ray-head .np-muted{display:none}
+
+/* method cards */
+.np2-cards{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px}
+.np2-card{border:1px solid var(--np-line-2);border-left:4px solid var(--ink);border-radius:8px;background:#151a21}
+.np2-card.sel{background:color-mix(in srgb,var(--ink) 12%,#151a21)}
+.np2-card>summary{display:grid;grid-template-columns:minmax(0,1.6fr) auto repeat(3,minmax(0,.9fr));gap:8px;align-items:baseline;padding:7px 10px;cursor:pointer;list-style:none}
+.np2-card>summary::-webkit-details-marker{display:none}
+.np2-card .np2-name{font:600 12.5px var(--np-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np2-card .np2-cls{font:650 10.5px var(--np-font);padding:1px 7px;border-radius:999px;color:#101418;background:var(--cls,#8a9399);white-space:nowrap}
+.np2-card .np2-v{font:500 12px var(--np-mono,ui-monospace,monospace);text-align:right;white-space:nowrap}
+.np2-card .np2-v small{font:500 10px var(--np-font);color:var(--np-muted);margin-right:3px}
+.np2-card .np2-body{padding:4px 10px 9px 10px;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:12px var(--np-font)}
+.np2-card .np2-body span:nth-child(odd){color:var(--np-muted)}
+.np2-card .np2-main{grid-column:1/-1;justify-self:start;margin-top:4px;font:600 11px var(--np-font);padding:3px 10px}
+.np2-card .np-chip{margin-left:4px}
+.np2-cards-head{display:grid;grid-template-columns:minmax(0,1.6fr) auto repeat(3,minmax(0,.9fr));gap:8px;padding:0 14px 0 14px;font:600 10px var(--np-font);color:var(--np-muted);letter-spacing:.06em;text-transform:uppercase}
+.np2-cards-head span{text-align:right}.np2-cards-head span:first-child{text-align:left}
+.np2-inbar{fill:#101418;font-weight:650}
+
+/* Review results */
+.np2-results{width:min(560px,44vw)}
+.np2-res-filters{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0;font:12px var(--np-font)}
+.np2-res-filters select{margin-left:4px}
+.np2-res-list{display:flex;flex-direction:column;gap:3px;max-height:44vh;overflow:auto;margin:6px 0}
+.np2-res-row{display:grid;grid-template-columns:minmax(0,1.3fr) auto repeat(3,minmax(0,.8fr)) minmax(0,.7fr);gap:8px;align-items:baseline;text-align:left;
+  padding:5px 8px;border:1px solid var(--np-line);border-radius:6px;background:#151a21;cursor:pointer;font:12px var(--np-font)}
+.np2-res-row.sel{border-color:var(--np-accent);background:var(--np-accent-bg)}
+.np2-res-row .np2-cls{font:650 10.5px var(--np-font);padding:1px 7px;border-radius:999px;color:#101418;background:var(--cls,#8a9399);white-space:nowrap}
+.np2-res-row .np2-v{text-align:right;font-family:var(--np-mono,ui-monospace,monospace)}
+.np2-res-j{color:var(--np-accent);font-weight:600}
+.np2-res-judge{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:12px var(--np-font)}
+.np2-res-judge button{border:1px solid var(--c);color:var(--c);background:transparent;border-radius:6px;padding:3px 10px;font-weight:650}
+.np2-res-judge input{flex:1;min-width:120px}
+
+/* Options: the explanations are moved to the title (np2-ui.mjs) */
+
+
+/* Review results: readable text of the rows (colour only) */
+.np2-res-row{color:var(--np-text)}

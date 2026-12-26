@@ -1,0 +1,653 @@
+/* RayPick theme. Loaded last: it redefines colors, typography and shapes without changing the ids and the structure
+   used by the modules. */
+:root{
+  --np-bg:#0c0f13;--np-panel:#12161cf2;--np-card:#171c23;--np-card-2:#1d232b;--np-line:#ffffff14;--np-line-2:#ffffff24;
+  --np-text:#e8edf3;--np-muted:#93a0ad;--np-accent:#5cc8ff;--np-accent-bg:#5cc8ff22;--np-rec:#ff4d5e;
+  --np-radius:10px;--np-font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+html,body{background:var(--np-bg);color:var(--np-text);font-family:var(--np-font)}
+::selection{background:#5cc8ff55}
+
+/* Toolbar */
+#toolbar{background:linear-gradient(180deg,#141920f5,#10141af0);border:0;border-bottom:1px solid var(--np-line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px 12px;gap:8px 10px;box-shadow:0 8px 24px #0006}
+#toolbar::before{content:"RayPick";font:600 13px/1 var(--np-font);letter-spacing:.02em;color:var(--np-text);
+  padding:6px 10px 6px 26px;align-self:center;border-radius:8px;
+  background:radial-gradient(circle at 12px 50%,var(--np-accent) 0 4px,transparent 5px)}
+.wbGroup{background:var(--np-card);border:1px solid var(--np-line);border-radius:var(--np-radius);padding:4px;gap:3px}
+.wbGroup strong{font:600 10.5px var(--np-font);text-transform:uppercase;letter-spacing:.08em;color:var(--np-muted);padding:0 6px}
+.wbGroup[aria-label="Project"]{flex:1}
+#toolbar button,#toolbar select,dialog button{font:500 12.5px/1 var(--np-font);color:var(--np-text);background:transparent;
+  border:1px solid transparent;border-radius:7px;padding:7px 11px;transition:background .12s,border-color .12s,color .12s}
+#toolbar button:hover:not(:disabled),dialog button:hover{background:#ffffff0f;border-color:var(--np-line-2)}
+#toolbar button:focus-visible,dialog button:focus-visible,#toolbar select:focus-visible,#toolbar input:focus-visible{outline:2px solid var(--np-accent);outline-offset:1px}
+#toolbar button:disabled{opacity:.4;cursor:default}
+#toolbar button[aria-pressed=true]{background:var(--np-accent-bg);border-color:#5cc8ff66;color:#fff}
+#toolbar select,#toolbar input[type=text],#toolbar input[type=number],#ri input,#ri select,dialog input,dialog select{
+  background:#0b0e12;color:var(--np-text);border:1px solid var(--np-line-2);border-radius:6px;padding:6px 8px;font:500 12.5px var(--np-font)}
+#toolbar label{color:var(--np-muted);font:500 12px var(--np-font);display:inline-flex;gap:6px;align-items:center}
+
+/* Methods: a dot in the color of the method; when pressed, the border and the background take that color */
+.wbTools{flex-basis:100%;background:var(--np-card-2)}
+.wbTools button[data-tool]{border-bottom:1px solid transparent!important;display:inline-flex;align-items:center;gap:7px}
+.wbTools button[data-tool]::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 22%,transparent)}
+.wbTools button[data-tool][aria-pressed=true]{outline:none;border-color:color-mix(in srgb,var(--ink) 70%,transparent)!important;
+  background:color-mix(in srgb,var(--ink) 16%,transparent);color:#fff}
+.wbTools button[data-tool][aria-pressed=false]{color:var(--np-muted)}
+#toolTolerance{margin-left:6px}
+
+/* Session recording */
+#toolbar button.record{display:inline-flex;align-items:center;gap:7px;border-color:var(--np-line-2)}
+#toolbar button.record::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--np-rec)}
+#toolbar button.record[aria-pressed=true]{background:#ff4d5e22;border-color:#ff4d5e88;color:#fff}
+#toolbar button.record[aria-pressed=true]::before{animation:np-pulse 1.2s ease-in-out infinite}
+@keyframes np-pulse{0%,100%{box-shadow:0 0 0 0 #ff4d5e99}50%{box-shadow:0 0 0 6px #ff4d5e00}}
+#sessionStatus{font:600 12px var(--np-font);color:var(--np-rec);padding:0 6px;font-variant-numeric:tabular-nums}
+
+/* State of the ring and messages */
+#toolbar #ringStatus{border-left:3px solid #9fa9af;border-radius:2px;padding:4px 8px;color:var(--np-text);font:500 12px var(--np-font);background:#ffffff08}
+#readout{background:#0b0e12d9;border:1px solid var(--np-line-2);border-radius:999px;padding:7px 14px;font:500 12.5px var(--np-font);
+  color:var(--np-text);backdrop-filter:blur(10px);box-shadow:0 6px 20px #0007}
+
+/* Side panel: depth diagnostics, measurements and Inspector */
+#depthDock{background:var(--np-panel);border-right:1px solid var(--np-line);font:12.5px/1.5 var(--np-font);color:var(--np-text);padding:12px}
+#depthDock header strong{font:600 13px var(--np-font)}
+#depthDock button{background:#ffffff0a;color:var(--np-text);border:1px solid var(--np-line-2);border-radius:6px;padding:4px 8px;font:500 12px var(--np-font)}
+#depthDock button:hover{background:#ffffff14}
+#depthDock svg,#ri svg{background:#0b0e12;border-radius:8px;border:1px solid var(--np-line)}
+#ri{background:var(--np-card);border:1px solid var(--np-line);border-radius:var(--np-radius);font:12.5px/1.45 var(--np-font);color:var(--np-text);box-shadow:none}
+#ri td{border-bottom:1px solid var(--np-line)}#ri th{color:var(--np-muted)}
+#ri fieldset,#precisionSettings{border:1px solid var(--np-line);border-radius:8px;padding:8px 10px;margin:8px 0}
+#ri legend{color:var(--np-muted);font:600 11px var(--np-font);text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
+#precisionNumbers section{margin-top:8px;padding:8px;border-radius:8px;background:#ffffff06;border:1px solid var(--np-line)}
+#precisionNumbers strong{font-weight:600}
+#lensDock{background:var(--np-panel);border:1px solid var(--np-line);border-radius:var(--np-radius) 0 0 var(--np-radius)}
+
+/* Dialog windows and progress bars */
+dialog{background:var(--np-card);color:var(--np-text);border:1px solid var(--np-line-2);border-radius:12px;box-shadow:0 20px 60px #000a}
+dialog::backdrop{background:#0008;backdrop-filter:blur(2px)}
+progress{accent-color:var(--np-accent)}
+#indexJob{font:500 12px var(--np-font);color:var(--np-muted)}
+
+/* ===================================================================================================================
+   Interface (np1-ui.mjs): one-row toolbar with menus, results table and ray chart in the side panel.
+   =================================================================================================================== */
+#toolbar.np1{flex-wrap:wrap;gap:6px 10px;padding:6px 10px;overflow:visible;max-height:none;align-items:center}
+#toolbar.np1::before{content:none}
+#toolbar.np1 .np-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#toolbar.np1 .np-right{margin-left:auto}
+#toolbar.np1 .np-group{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9px;background:var(--np-card);border:1px solid var(--np-line)}
+#toolbar.np1 .wbTools{flex-basis:auto;padding:2px 4px}
+.np-brand{display:inline-flex;align-items:center;gap:7px;padding:0 8px 0 2px;font:600 13.5px var(--np-font);letter-spacing:.01em;white-space:nowrap}
+.np-logo{width:16px;height:16px;border-radius:5px;background:conic-gradient(from 210deg,#ff5c8a,#ffbd28,#45cfff,#7dffd4,#ff5c8a);box-shadow:0 0 0 2px #ffffff14}
+.np-ver{font:600 10px var(--np-font);color:var(--np-accent);background:var(--np-accent-bg);border-radius:5px;padding:2px 5px}
+details.np-menu{position:relative}
+details.np-menu>summary{list-style:none;cursor:pointer;font:500 12.5px/1 var(--np-font);color:var(--np-text);padding:7px 24px 7px 11px;border-radius:8px;
+  border:1px solid var(--np-line);background:var(--np-card);user-select:none;position:relative}
+details.np-menu>summary::-webkit-details-marker{display:none}
+details.np-menu>summary::after{content:"";position:absolute;right:10px;top:50%;width:6px;height:6px;margin-top:-5px;border-right:1.5px solid var(--np-muted);border-bottom:1.5px solid var(--np-muted);transform:rotate(45deg)}
+details.np-menu[open]>summary{background:var(--np-accent-bg);border-color:#5cc8ff66}
+details.np-menu>summary:hover{border-color:var(--np-line-2)}
+.np-menu-body{position:absolute;top:calc(100% + 6px);left:0;z-index:300;min-width:230px;display:flex;flex-direction:column;gap:2px;padding:6px;
+  background:#151a21f8;border:1px solid var(--np-line-2);border-radius:11px;box-shadow:0 16px 40px #000b;backdrop-filter:blur(12px)}
+.np-right .np-menu-body{left:auto;right:0}
+#toolbar.np1 .np-menu-body button{text-align:left;width:100%;border-radius:7px}
+#toolbar.np1 .np-menu-body select{width:100%}
+.np-menu-head{font:600 10.5px var(--np-font);text-transform:uppercase;letter-spacing:.08em;color:var(--np-muted);padding:8px 8px 3px}
+.np-menu-head:first-child{padding-top:2px}
+.np-field{display:flex!important;flex-direction:column;align-items:stretch!important;gap:4px!important;padding:4px 6px}
+#toolbar.np1 .np-menu-body #lensZoom{width:100%}
+.np-ref{font:500 12px var(--np-font);padding:5px 9px;border-radius:999px;border:1px solid var(--np-line);color:var(--np-muted);max-width:220px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-ref::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#6b7785;vertical-align:1px}
+.np-ref[data-tone=ok]{color:var(--np-text)}.np-ref[data-tone=ok]::before{background:#43d269}
+.np-ref[data-tone=warn]::before{background:#ffb648}
+#referenceBadge{font:600 11.5px var(--np-font);color:#ffb648}
+#toolbar.np1 .np-session{border-color:#ff4d5e44}
+#depthDock header{gap:8px}
+#depthDock header select{flex:1;min-width:0;background:#0b0e12;color:var(--np-text);border:1px solid var(--np-line-2);border-radius:6px;padding:4px 6px;font:500 12.5px var(--np-font)}
+.np-results{margin:8px 0 10px}
+.np-results-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.np-results-head strong{font:600 14px var(--np-font)}
+.np-muted{color:var(--np-muted)}
+.np-empty{color:var(--np-muted);margin:6px 0 10px}
+.np-chip{display:inline-block;font:600 10.5px/1 var(--np-font);padding:3px 6px;border-radius:999px;background:#ffffff10;color:var(--np-text);border:1px solid var(--np-line);
+  margin-left:5px;vertical-align:1px;white-space:nowrap}
+.np-chip.warn{background:#ffb64822;border-color:#ffb64866;color:#ffd08a}
+.np-chip.bad{background:#ff4d5e22;border-color:#ff4d5e66;color:#ff9aa4}
+.np-chip.ok{background:#43d26922;border-color:#43d26966;color:#8fe8a8}
+.np-table{width:100%;border-collapse:collapse;font:12.5px var(--np-font);font-variant-numeric:tabular-nums}
+.np-table th{font:600 10.5px var(--np-font);text-transform:uppercase;letter-spacing:.06em;color:var(--np-muted);text-align:right;padding:4px 6px;border-bottom:1px solid var(--np-line-2)}
+.np-table th:first-child{text-align:left}
+.np-table td{padding:6px;border-bottom:1px solid var(--np-line);text-align:right;white-space:nowrap}
+.np-table tbody tr{cursor:pointer}
+.np-table tbody tr:hover{background:#ffffff08}
+.np-table tbody tr.sel{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.np-table tbody tr.sel td:first-child{box-shadow:inset 3px 0 var(--ink)}
+.np-table tr.np-pending td,.np-table tr.np-queued td,.np-table tr.np-failed td,.np-table tr.np-unavailable td{color:var(--np-muted)}
+.np-name{text-align:left!important;white-space:normal!important}
+.np-name>*{vertical-align:middle}
+.np-name .np-dot{margin-right:6px}
+.np-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 22%,transparent);flex:none}
+td.good{color:#8fe8a8}td.fair{color:#ffd08a}td.bad{color:#ff9aa4}
+.np-ratio{position:relative;min-width:58px}
+.np-ratio span:last-child{position:relative}
+.np-ratio .np-bar{position:absolute;left:6px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#ffffff22;max-width:calc(100% - 12px)}
+.np-ratio.good .np-bar{background:#43d26966}.np-ratio.fair .np-bar{background:#ffb64877}.np-ratio.bad .np-bar{background:#ff4d5e77}
+.np-chart{position:relative;margin-top:10px}
+#depthDock svg.np-ray{width:100%;height:auto;background:#0b0e12;border:1px solid var(--np-line);border-radius:8px;cursor:crosshair;touch-action:none}
+.np-ray .np-plot{fill:#ffffff04;stroke:none}
+.np-ray .np-grid{stroke:#ffffff10}
+#depthDock .np-ray text.np-tick{fill:var(--np-muted);font:500 10.5px var(--np-font)}
+#depthDock .np-ray text.np-axis{fill:#6b7785;font:500 10px var(--np-font)}
+#depthDock .np-ray text.np-lane-name{fill:var(--np-text);font:500 11.5px var(--np-font)}
+.np-ray .np-lane.sel text.np-lane-name{font-weight:700}
+.np-ray .np-lane-line{stroke:#ffffff0d}
+.np-ray .np-mark{fill:var(--ink);stroke:#0b0e12;stroke-width:2}
+.np-ray .np-mark.off{fill:none;stroke:var(--ink);stroke-width:2}
+.np-ray .np-alt{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:2 2}
+.np-ray .np-refmark{fill:#0b0e12;stroke:#c9d4df;stroke-width:1.4}
+.np-ray .np-err{stroke:color-mix(in srgb,var(--ink) 55%,transparent);stroke-width:2}
+.np-ray .np-band{fill:#43d26914;stroke:#43d26933}
+.np-ray .np-e57{stroke:#c9d4df;stroke-dasharray:4 3;stroke-width:1.2}
+.np-ray .np-alpha{fill:none;stroke:#5cc8ff40;stroke-width:1.5}
+.np-ray .np-cross{stroke:#ffffff55;stroke-width:1}
+.np-tip{position:absolute;z-index:5;pointer-events:none;background:#151a21f2;border:1px solid var(--np-line-2);border-radius:8px;padding:6px 9px;
+  font:12px/1.45 var(--np-font);color:var(--np-text);box-shadow:0 8px 24px #000a;min-width:140px;font-variant-numeric:tabular-nums}
+.np-tip strong{display:block;margin-bottom:2px}
+.np-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font:11px var(--np-font);color:var(--np-muted)}
+.np-legend span[class^=k-]::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
+.np-legend .k-point::before{border-radius:50%;background:#ff5c8a}
+.np-legend .k-e57::before{transform:rotate(45deg) scale(.8);border:1.4px solid #c9d4df;background:#0b0e12}
+.np-legend .k-alt::before{border-radius:50%;border:1.6px dashed #ff5c8a}
+.np-legend .k-band::before{background:#43d26930;border:1px solid #43d26966}
+.np-legend .k-fixed::before{width:0;height:10px;border-left:1.5px dashed #c9d4df}
+.np-card{margin:10px 0;padding:10px 12px;border-radius:10px;background:#ffffff06;border:1px solid var(--np-line);border-left:3px solid var(--ink)}
+.np-card header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.np-card header strong{font:600 13px var(--np-font)}
+.np-card header .np-chip{margin-left:auto}
+.np-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font:12.5px var(--np-font);font-variant-numeric:tabular-nums}
+.np-grid .np-k{color:var(--np-muted)}
+.np-grid .np-v{text-align:right}
+.np-v.good{color:#8fe8a8}.np-v.fair{color:#ffd08a}.np-v.bad{color:#ff9aa4}
+.np-note{margin:8px 0 0;color:#ffd08a;font:12px/1.4 var(--np-font)}
+.np-alt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 10px;border-radius:8px;background:#ff5c8a12;border:1px dashed #ff5c8a55;font:12px var(--np-font)}
+#depthDock .np-alt button{background:#ff5c8a22;border-color:#ff5c8a77;white-space:nowrap}
+.np-more{margin-top:8px}
+.np-more summary,.np-section>summary{cursor:pointer;color:var(--np-muted);font:600 11px var(--np-font);text-transform:uppercase;letter-spacing:.06em;padding:4px 0}
+.np-more .np-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--np-line);font:12px var(--np-font)}
+.np-more .np-row .np-k{color:var(--np-muted);flex:none}
+.np-more .np-row .np-v{text-align:right;overflow-wrap:anywhere}
+.np-status{color:var(--np-muted);font:12px var(--np-font);margin:4px 0}
+.np-section{margin:8px 0;padding:6px 10px;border-radius:9px;border:1px solid var(--np-line);background:#ffffff04}
+.np-section[open]>summary{margin-bottom:6px}
+#np1RefBody #referenceValidation{font:11.5px/1.45 ui-monospace,Consolas,monospace;color:var(--np-muted)}
+/* Four classes of distance from the reference, relative to the project T (same colors everywhere).
+   green ≤ T · yellow ≤ 2.5 T · red ≤ 5 T · violet > 5 T (with a warning message). */
+td.good,.np-v.good,#inspection .good{color:#8fe8a8}
+td.fair,.np-v.fair,#inspection .fair{color:#f4ec7a}
+td.bad,.np-v.bad,#inspection .bad{color:#ff8f8a}
+td.beyond,.np-v.beyond,#inspection .beyond{color:#cfa3ff;font-weight:700}
+.np-ratio.good .np-bar{background:#43d26977}.np-ratio.fair .np-bar{background:#f2ea4b77}.np-ratio.bad .np-bar{background:#e5443f88}.np-ratio.beyond .np-bar{background:#b36bffaa}
+.np-chip.beyond{background:#b36bff2e;border-color:#b36bffaa;color:#e2c8ff}
+.np-beyond{margin:2px 0 8px;padding:7px 10px;border-radius:8px;background:#b36bff22;border:1px solid #b36bffaa;color:#ead9ff;font:12px/1.4 var(--np-font)}
+#inspection .np-beyond{margin:6px 0 2px}
+#depthDock svg.np-ray{box-sizing:border-box}  /* the border was outside the 100% and opened a scroll bar */
+.np-ray .np-err.cls{stroke:var(--cls);stroke-width:2.4}
+.np-ray .np-refmark.cls{stroke:var(--cls);fill:color-mix(in srgb,var(--cls) 35%,#0b0e12);stroke-width:1.6}
+#depthDock .np-ray text.np-cls{fill:var(--cls);font:600 10px var(--np-font)}
+.np-legend .k-e57::before{border-color:#f2ea4b}
+/* Autosave notice, outside the toolbar (it does not change the size of the canvas) */
+.np-warnbtn{position:fixed;left:calc(var(--dock,0px) + 14px);bottom:40px;z-index:400;max-width:min(560px,70vw);text-align:left;font:12px/1.35 var(--np-font)!important;
+  padding:7px 11px!important;border-radius:9px!important;background:#3a2a0cf0!important;border:1px solid #ffb648!important;color:#ffe1b0!important;box-shadow:0 8px 24px #000a}
+.np-warnbtn strong{color:#ffcf7a}
+/* First loading of an E57 cloud */
+.np-cloudjob{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:500;width:min(440px,88vw);padding:16px 18px;border-radius:14px;
+  background:#151a21f8;border:1px solid var(--np-line-2);box-shadow:0 20px 60px #000c;font:13px/1.45 var(--np-font);color:var(--np-text)}
+.np-cloudjob strong{font:600 15px var(--np-font)}
+.np-cloudjob p{margin:6px 0 10px;color:var(--np-muted)}
+.np-cloudjob progress{width:100%;height:10px}
+.np-cloudjob-row{display:flex;justify-content:space-between;gap:10px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.np-cloudjob button{float:right}
+.np-warnbtn[hidden],.np-cloudjob[hidden]{display:none!important}
+/* The reference status ("UNVERIFIED · Checking reference coordinates.") could wrap the toolbar to two rows while the E57
+   was loading and change the size of the scene: it stays on one row, with the full text in the tooltip */
+#toolbar.np1 #referenceBadge{position:absolute;left:12px;top:calc(100% + 6px);z-index:350;max-width:min(520px,60vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:5px 10px;border-radius:8px;background:#3a2a0cf0;border:1px solid #ffb64899;box-shadow:0 6px 18px #0009}
+#toolbar.np1 #referenceBadge[hidden],#toolbar.np1 #referenceBadge:empty{display:none}
+body:has(#np1CloudJob:not([hidden])) #indexJob{display:none}
+/* E57 cloud (separate WebGL2 canvas over the scene), swipe and split screen */
+#np1Cloud,#np1CloudMarks{position:fixed;z-index:96;pointer-events:none}
+#np1CloudMarks{z-index:97}
+#np1CloudPane{position:fixed;z-index:97;cursor:grab;touch-action:none}
+#np1Cloud[hidden],#np1CloudMarks[hidden],#np1CloudPane[hidden],#np1Swipe[hidden],#np1CloudTag[hidden]{display:none!important}
+body.np-split.withDepth #viewer,body.np-split #viewer{right:calc((100vw - var(--dock,0px)) / 2)}
+body.np-split:not(.withDepth) #viewer{right:50vw}
+#np1Swipe{position:fixed;z-index:99;width:14px;cursor:ew-resize;touch-action:none;background:linear-gradient(90deg,transparent 6px,#ffffffd0 6px,#ffffffd0 8px,transparent 8px)}
+#np1Swipe::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:600 11px var(--np-font);color:#0b0e12;background:#e9eef2;border-radius:10px;padding:3px 6px;white-space:nowrap;box-shadow:0 2px 8px #000a}
+#np1CloudTag{position:fixed;z-index:99;pointer-events:none;font:600 11.5px var(--np-font);color:var(--np-text);background:#151a21d8;border:1px solid var(--np-line-2);border-radius:7px;padding:4px 8px;white-space:nowrap}
+.np-check{display:flex!important;align-items:center;gap:6px;padding:4px 8px;font:500 12.5px var(--np-font);color:var(--np-text);cursor:pointer}
+#np1CloudStatus{display:block;padding:4px 8px 2px;font:11.5px/1.4 var(--np-font);white-space:normal;max-width:260px}
+#np1MenuReference .np-field input[type=range]{width:100%}
+/* Gaussian centers: neighborhood of the chosen center (section of the side panel) */
+.np-gc{--ink:#7dffd4;border-left:3px solid var(--ink)}
+.np-gc[hidden]{display:none!important}
+.np-gc>summary{color:var(--np-text)!important}
+.np-gc-head{margin:4px 0 6px;font:600 12.5px var(--np-font)}
+.np-gc-summary .np-grid{margin-bottom:6px}
+.np-gc-summary .np-v.good{color:#8fe8a8}.np-gc-summary .np-v.fair{color:#f4ec7a}.np-gc-summary .np-v.bad{color:#ff8f8a}.np-gc-summary .np-v.beyond{color:#cfa3ff}
+.np-gc-opts{display:flex;flex-direction:column;gap:2px;margin:6px 0;padding:6px 0;border-top:1px solid var(--np-line)}
+.np-gc-opts>label:not(.np-check),.np-gc-more label:not(.np-check){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 8px;font:12.5px var(--np-font)}
+.np-gc-opts input[type=number]{width:64px}
+.np-gc-opts input[type=range]{flex:1;max-width:150px}
+.np-gc-more>summary,.np-gc-list>summary{cursor:pointer;color:var(--np-muted);font:600 11px var(--np-font);text-transform:uppercase;letter-spacing:.06em;padding:4px 8px}
+.np-gc-wrap{max-height:240px;overflow:auto}
+.np-gc-table td,.np-gc-table th{padding:3px 6px}
+.np-gc-table tbody tr.sel{background:#7dffd426}
+.np-gc-note{color:var(--np-muted);font:11.5px/1.45 var(--np-font);margin:6px 0}
+.np-info{color:var(--np-muted);cursor:help}
+/* Drawings section (lengths and areas for each method) */
+.np-draw[hidden]{display:none!important}
+/* The space of the scroll bar is always reserved. Otherwise, when the Drawings section appears, the scroll bar turns on,
+   the panel gets narrower and the resize observers redraw the chart: "ResizeObserver loop" in the console */
+#depthDock{scrollbar-gutter:stable}
+/* "Finish drawing" floats over the scene, at the top left. Inside the toolbar, when it appeared at the start of a drawing,
+   it wrapped the toolbar with several methods on (even at 1920 px): the scene got shorter and the clicks of the drawing
+   had a different framebuffer from the other clicks */
+#toolbar #finishDrawing{position:fixed;left:calc(var(--dock,0px) + 14px);top:calc(var(--toolsBottom,var(--toolsHeight,49px)) + 12px);z-index:40;
+  background:#1d2027;color:#fff;border:1px solid #ff5c8a;border-radius:6px;padding:6px 12px;font-weight:600;box-shadow:0 2px 10px #0009}
+.np-draw-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
+.np-draw-bar .np-field{flex:1;min-width:200px}
+.np-draw-table{width:100%}
+.np-draw-table td.num{white-space:nowrap}
+.np-draw-table td.np-name .np-chip{margin-left:6px}
+.np-draw-table tr.np-draw-group td{text-align:left;padding-top:9px;font-weight:600;border-top:1px solid var(--np-line-2);cursor:pointer}
+.np-draw-table tr.np-draw-group td .np-chip{margin-left:8px;font-weight:500}
+.np-draw-table tr.np-e57row td{color:#c9d4df;font-style:italic;border-top:1px dashed var(--np-line-2)}
+/* Panel of the target series and cross of the target (operator mode) */
+.np-campaign{position:fixed;right:14px;top:calc(var(--toolsBottom,var(--toolsHeight,50px)) + 12px);z-index:320;width:min(380px,90vw);padding:12px 14px;border-radius:12px;
+  background:#151a21f6;border:1px solid var(--np-line-2);box-shadow:0 16px 40px #000b;font:12.5px/1.45 var(--np-font);color:var(--np-text)}
+.np-campaign[hidden],#np1CampCross[hidden]{display:none!important}
+.np-campaign header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.np-campaign header strong{font:600 14px var(--np-font)}
+.np-campaign p{margin:6px 0}
+.np-camp-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.np-campaign select{width:100%}
+.np-campaign progress{width:100%;height:8px}
+.np-camp-t{color:#ffd08a}
+.np-camp-state{font-variant-numeric:tabular-nums}
+.np-campaign .np-primary{background:#45cfff22;border-color:#45cfff88}
+#np1CampCross{position:fixed;z-index:99;width:28px;height:28px;pointer-events:none;
+  background:linear-gradient(#ff5c8a,#ff5c8a) center/2px 100% no-repeat,linear-gradient(#ff5c8a,#ff5c8a) center/100% 2px no-repeat;border-radius:50%;box-shadow:0 0 0 2px #0b0e12aa}
+/* The toolbar must not change height during a click: if it wraps differently, the canvas changes size and the viewer cancels
+   the measurement ("View changed"). The elements that appear or change text during a click keep their place. */
+#toolbar.np1 #cancel[hidden],#toolbar.np1 #undoEdit[hidden]{display:inline-flex!important;visibility:hidden}
+/* fixed width even when empty, so the start and the end of a recording do not change the toolbar */
+#toolbar.np1 #sessionStatus{display:inline-block;width:72px;min-width:72px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* more compact menus (the Replay ▾ menu must not wrap the toolbar at 1920 px) */
+details.np-menu>summary{padding:7px 21px 7px 9px}
+details.np-menu>summary::after{right:8px}
+#toolbar.np1 #methodProgress{display:none}
+/* side panel wider by default (it can be dragged); compact table that does not cut the columns */
+body.withDepth:not([style*="--dock"]){--dock:clamp(330px,25vw,460px)}
+.np-results{overflow-x:auto}
+.np-table td,.np-table th{padding:5px 4px}
+.np-table td.num{font-size:12px}
+/* box with the values at the point: narrower, it wraps instead of going off the screen */
+#inspection{max-width:min(340px,32vw);white-space:normal;overflow-wrap:anywhere;font:12px/1.4 var(--np-font)!important;border-radius:10px!important;
+  background:#151a21ee!important;border:1px solid var(--np-line-2)!important;box-shadow:0 10px 30px #000a!important}
+
+
+/* LRP candidates. Everything is over the scene (position:fixed): the toolbar and the canvas do not change. */
+.np-layers{position:fixed;z-index:98;padding:8px 10px;border-radius:10px;background:#12161cf2;border:1px solid #ff5c8a66;box-shadow:0 8px 24px #0008;font:12px/1.4 var(--np-font);color:var(--np-text);--ink:#ff5c8a}
+.np-layers-head{display:flex;align-items:center;gap:8px}
+.np-layers-head strong{font:600 13px var(--np-font)}
+.np-layers-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.np-layer{position:relative;display:inline-flex;align-items:center;gap:6px;padding:4px 8px 9px;border-radius:8px;border:1px solid var(--np-line-2);background:#ffffff08;color:var(--np-text);font:500 12px var(--np-font);cursor:pointer;min-width:112px}
+.np-layer:disabled{opacity:.6;cursor:default}
+.np-layer.used{border-color:#ff5c8a99;background:#ff5c8a1c}
+.np-layer.preview{outline:2px solid #fff;outline-offset:1px}
+.np-layer-n{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:#ff5c8a;color:#0b0e12;font:700 10.5px var(--np-font);flex:none}
+.np-layer-pos{position:absolute;left:0;right:0;bottom:3px;height:3px;background:linear-gradient(#ffffff22,#ffffff22) center/calc(100% - 12px) 1px no-repeat}
+.np-layer-pos::after{content:"";position:absolute;left:var(--at);top:-1.5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#ff5c8a;opacity:var(--w)}
+.np-layers-hint,.np-layers-ask{margin:6px 0 0;color:var(--np-muted);font:11.5px/1.35 var(--np-font);max-width:520px}
+.np-layers-ask{color:#ffd08a}
+.np-layerwin{position:fixed;z-index:99;width:356px;padding:8px;border-radius:10px;background:#12161cf7;border:1px solid #ff5c8a66;box-shadow:0 10px 30px #000a;font:12px/1.35 var(--np-font);color:var(--np-text)}
+.np-layerwin header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.np-layerwin header button{padding:0 8px;font-size:16px;line-height:22px}
+.np-layerwin canvas{display:block;width:340px;height:260px;border-radius:8px;border:1px solid var(--np-line);cursor:grab;touch-action:none}
+.np-layerwin p{margin:6px 0 0;font-size:11px}
+.np-layerbox{margin-top:10px;padding:8px 10px;border-radius:8px;background:#ff5c8a12;border:1px dashed #ff5c8a55;font:12px var(--np-font)}
+.np-layerbox-head{font:600 11px var(--np-font);text-transform:uppercase;letter-spacing:.06em;color:var(--np-muted);margin-bottom:4px}
+.np-layerrow{display:flex;align-items:center;gap:8px;padding:3px 0}
+.np-layerrow .np-muted{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-layerrow.used .np-v{font-weight:600}
+#depthDock .np-layerbox button.useLayer{background:#ff5c8a22;border-color:#ff5c8a77;white-space:nowrap}
+#depthDock .np-layerbox button.useLayer:disabled{background:none;border-color:var(--np-line);color:var(--np-muted)}
+.np-vb{margin:8px 0 0;font:12px/1.4 var(--np-font);color:var(--np-text)}
+.np-vb strong{color:var(--np-muted);font-weight:600}
+.np-lrp-options .np-check{display:flex;align-items:center;gap:8px;padding:4px 6px;font:12px var(--np-font);color:var(--np-text)}
+
+/* Compact Inspector, one row per method */
+#inspection .np-insp{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:3px 9px;align-items:center;margin:6px 0 4px}
+#inspection .np-insp-dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #0b0e12}
+#inspection .np-insp-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--np-text)}
+#inspection .np-insp-d,#inspection .np-insp-r{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#inspection .np-insp-r{min-width:44px}
+#inspection .np-insp-xyz{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--np-muted);font-size:11px}
+#inspection .title{font-weight:600;font-size:12px!important;color:var(--np-text)}
+
+/* Options panel */
+.np-options{width:min(860px,94vw);max-height:86vh;padding:0;border:1px solid var(--np-line-2);border-radius:14px;background:var(--np-panel,#12171d);color:var(--np-text)}
+.np-options::backdrop{background:#05070a99}
+.np-options form{display:flex;flex-direction:column;max-height:86vh}
+.np-options header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--np-line)}
+.np-options header strong{font:600 15px var(--np-font)}
+.np-options header .np-muted{flex:1;font-size:12px}
+.np-options footer{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--np-line)}
+.np-opt-body{overflow:auto;padding:6px 16px 12px;scrollbar-gutter:stable}
+.np-opt-sec{padding:10px 0 8px;border-bottom:1px solid var(--np-line)}
+.np-opt-sec:last-child{border-bottom:0}
+.np-opt-sec h3{display:flex;align-items:baseline;gap:8px;margin:2px 0 2px;font:600 13px var(--np-font);color:var(--np-text)}
+.np-opt-sec h3 small{font-weight:500;color:var(--np-muted);font-size:11px}
+.np-opt-sec .np-opt-reset{margin-left:auto;font-size:11px!important;padding:3px 8px!important}
+.np-opt-text{margin:0 0 8px;font-size:12px}
+.np-opt-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,240px) 150px;gap:6px 14px;align-items:center}
+.np-opt-name label{font:500 12.5px var(--np-font);color:var(--np-text)}
+.np-opt-help{font-size:11px;line-height:1.35;color:var(--np-muted);margin-top:1px}
+.np-opt-ctl{display:flex;align-items:center;gap:8px}
+.np-opt-ctl select,.np-opt-ctl input[type=number]{width:100%}
+.np-opt-ctl input[type=range]{flex:1}
+.np-opt-val{min-width:24px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.np-opt-def{font-size:11px;color:var(--np-muted)}
+.np-opt-def.np-opt-changed{color:#f4ec7a}
+.np-opt-name.np-opt-changed label::after{content:" ●";color:#f4ec7a;font-size:10px}
+@media (max-width:720px){.np-opt-grid{grid-template-columns:minmax(0,1fr) minmax(120px,1fr)}.np-opt-def{grid-column:2;margin-top:-4px}}
+/* the LRP options are in the Options panel: the section of the side panel stays only to hold the controls */
+#np1LrpOptions{display:none}
+/* toolbar locked from the first click: if it gets shorter, its background fills the space down to the scene */
+body.np-tools-locked #toolbar.np1{min-height:var(--toolsHeight);align-content:flex-start}
+.np-options footer .np-muted{font-size:12px}
+
+/* Two rows aligned to the left; every group is 36 px high, with the same border, background and spacing */
+#toolbar.np1{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;padding:6px 10px}
+#toolbar.np1 .np-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}  /* 6 px: two rows even at 1030 px */
+#toolbar.np1 .np-row2 .np-spacer{flex:1 1 0;min-width:0}
+#toolbar.np1 .np-group,#toolbar.np1 .wbTools{display:inline-flex;align-items:center;gap:2px;height:36px;box-sizing:border-box;padding:2px;border-radius:9px;
+  background:var(--np-card);border:1px solid var(--np-line);flex:none;margin:0}
+#toolbar.np1 .np-group>button,#toolbar.np1 details.np-menu>summary{height:30px;box-sizing:border-box;display:inline-flex;align-items:center}
+#toolbar.np1 .np-group>button{padding:0 11px}
+#toolbar.np1 .np-group details.np-menu>summary{border:0;background:transparent;padding:0 22px 0 10px}
+#toolbar.np1 .np-group details.np-menu[open]>summary{background:var(--np-accent-bg)}
+#toolbar.np1 .np-group .np-ref{border:0;height:30px;display:inline-flex;align-items:center;padding:0 10px;border-radius:7px}
+.np-brand{height:36px}
+.np-logo{width:18px;height:18px;border-radius:0;background:none;box-shadow:none;flex:none;display:block}
+/* methods: one "pill" per method, border in the color of the method; the ⚙ is attached to the button, same color */
+#toolbar.np1 .np-method{display:inline-flex;align-items:center;height:30px;box-sizing:border-box;border-radius:7px;
+  border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);margin:0 1px}
+#toolbar.np1 .np-method:has(button[data-tool][aria-pressed=true]){background:color-mix(in srgb,var(--ink) 16%,transparent);border-color:color-mix(in srgb,var(--ink) 75%,transparent)}
+#toolbar.np1 .np-method button[data-tool]{height:28px;padding:0 10px;border:0!important;background:transparent!important;border-radius:6px}
+#toolbar.np1 .np-method button[data-tool][aria-pressed=true]{color:#fff}
+#toolbar.np1 .np-gear{width:28px;height:28px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)!important;
+  background:transparent;border:0!important;border-left:1px solid color-mix(in srgb,var(--ink) 35%,transparent)!important;border-radius:0 6px 6px 0!important}
+#toolbar.np1 .np-gear:hover{background:color-mix(in srgb,var(--ink) 22%,transparent)!important}
+#toolbar.np1 .np-method.np-open{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 70%,transparent)}
+/* T with its unit */
+#toolbar.np1 .np-tol #toolTolerance{margin:0;padding:0 4px 0 8px;gap:6px;height:30px}
+#toolbar.np1 .np-tol input{width:70px;height:28px;box-sizing:border-box;padding:4px 7px}
+#toolbar.np1 .np-unit{color:var(--np-muted);font:500 12px var(--np-font);padding-right:4px}
+/* recording: neutral text, red only for the dot of the active recording */
+#toolbar.np1 .np-session{border-color:var(--np-line)}
+#toolbar button.record::before{background:#6b7785}
+#toolbar button.record[aria-pressed=true]{background:#ffffff10;border-color:var(--np-line-2);color:var(--np-text)}
+#toolbar button.record[aria-pressed=true]::before{background:var(--np-rec)}
+#toolbar.np1 #sessionStatus{color:var(--np-muted);font:500 12px var(--np-font);width:122px;min-width:122px}
+#toolbar.np1 .np-row2 .np-session .np-menu-body{left:auto;right:0}
+/* Small panel with the options of a method, below its ⚙ (over the scene: the scene does not change) */
+.np-pop{position:fixed;z-index:420;width:min(500px,calc(100vw - 16px));overflow:auto;padding:10px 12px;border-radius:12px;background:#151a21fa;
+  border:1px solid color-mix(in srgb,var(--ink) 50%,transparent);border-top:3px solid var(--ink);box-shadow:0 16px 40px #000c;font:12.5px/1.4 var(--np-font);color:var(--np-text)}
+.np-pop[hidden]{display:none!important}
+.np-pop header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.np-pop header strong{font:600 13.5px var(--np-font);flex:1}
+.np-pop .np-dot,.np-opt-mrow .np-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ink);flex:none}
+.np-pop button{font:500 12px var(--np-font);color:var(--np-text);background:#ffffff0a;border:1px solid var(--np-line-2);border-radius:6px;padding:4px 8px;cursor:pointer}
+.np-pop .np-pop-x{font-size:16px;line-height:1;padding:2px 8px}
+.np-pop .np-opt-text{margin:2px 0 8px}
+.np-pop-grid{grid-template-columns:minmax(0,1fr) 200px!important;gap:8px 12px!important;align-items:start!important}
+.np-opt-cellbox{display:flex;flex-direction:column;gap:3px}
+.np-pop input,.np-pop select{background:#0b0e12;color:var(--np-text);border:1px solid var(--np-line-2);border-radius:6px;padding:5px 7px;font:500 12px var(--np-font);box-sizing:border-box}
+.np-pop .np-opt-ctl select,.np-pop .np-opt-ctl input[type=number]{width:100%}
+.np-pop-foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:6px;border-top:1px solid var(--np-line);font-size:11px}
+.np-opt-methods{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.np-opt-mrow{display:grid;grid-template-columns:12px 170px minmax(0,1fr) auto;align-items:center;gap:10px}
+.np-opt-mrow .np-opt-changed{color:#f4ec7a}
+/* Gaussian centers: the options are in the ⚙ of the toolbar; the side panel holds results, neighborhood and list */
+#centreInspectorPanel .np-gc-opts{display:none!important}
+#centreInspectorPanel .np-gc-note::before{content:"Settings: ⚙ next to GS Centers in the toolbar. ";color:var(--np-text);font-weight:600}
+/* Undo keeps its place (the toolbar does not change), disabled when there is nothing to undo */
+#toolbar.np1 #undoEdit[hidden]{visibility:visible!important;opacity:.38;pointer-events:none}
+/* Charts along the ray (opacity above, methods below, same scale in mm) */
+.np-rayview{position:relative;margin-top:4px}
+.np-ray-bar{display:flex;justify-content:flex-end;gap:6px;margin:6px 0 2px}
+#depthDock .np-ray-btn,.np-raybig .np-ray-btn{font:500 11.5px var(--np-font);padding:3px 8px}
+.np-ray-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 3px;font:12px/1.35 var(--np-font)}
+.np-ray-head strong{font:600 12px var(--np-font)}
+.np-ray-head .np-muted{font-size:11px}
+.np-ray{display:block}
+.np-ray .np-grid.zero{stroke:#ffffff55}
+.np-ray .np-grid.h{stroke:#ffffff12}
+.np-ray .np-bar{fill:#8aa6c1;opacity:.9}
+.np-ray .np-cum{fill:none;stroke:#e8edf3;stroke-width:1.5}
+.np-ray .np-vline{stroke-width:1.6;opacity:.95}
+.np-ray .np-vlayer{stroke:#ff5c8a;stroke-width:1;stroke-dasharray:3 3;opacity:.8}
+.np-ray .np-e57ray{stroke:#f2f5f8;stroke-width:1.3;stroke-dasharray:5 4}
+.np-ray .np-layer-mark{fill:#0b0e12;stroke:#ff5c8a;stroke-width:1.6}
+.np-ray text.np-layer-lab{fill:#ffb3c8;font:600 9.5px var(--np-font)}
+.np-ray text.np-layer-lab.used{fill:#fff}
+.np-ray text.np-axis{fill:var(--np-muted);font:500 10.5px var(--np-font)}
+.np-ray text.np-tick{fill:var(--np-muted);font:500 10px var(--np-font)}
+.np-rayview.big .np-ray text.np-tick,.np-rayview.big .np-ray text.np-axis{font-size:12px}
+.np-rayview.big .np-ray text.np-lane-name{font-size:13px}
+.np-rayview.big .np-ray text.np-layer-lab{font-size:11.5px}
+.np-ray-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font:11.5px/1.4 var(--np-font);color:var(--np-text)}
+.np-rayview.big .np-ray-legend{font-size:12.5px}
+.np-key{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.np-key i{display:inline-block;flex:none}
+.np-key.k-point i{width:10px;height:10px;border-radius:50%;background:#ff5c8a;box-shadow:0 0 0 1.5px #0b0e12,0 0 0 2.5px #ffffff30}
+.np-key.k-layer i{width:7px;height:7px;border-radius:50%;border:1.6px solid #ff5c8a;background:#0b0e12}
+.np-key.k-e57 i{width:7px;height:7px;transform:rotate(45deg);background:#43d269;border:1px solid #0b0e12}
+.np-key.k-e57ray i{width:0;height:12px;border-left:1.5px dashed #f2f5f8}
+.np-key.k-band i{width:14px;height:10px;background:#43d26926;border:1px solid #43d26955}
+.np-key.k-bar i{width:3px;height:12px;background:#8aa6c1}
+.np-key.k-cum i{width:14px;height:0;border-top:1.6px solid #e8edf3}
+.np-rayview .np-tip{position:absolute;z-index:5}
+/* large panel of the charts along the ray (over the scene, it can be dragged and closed) */
+.np-raybig{width:min(1100px,calc(100vw - var(--dock,0px) - 40px));max-height:calc(100vh - var(--toolsBottom,90px) - 40px);overflow:auto}
+.np-raybig-body{padding:2px 4px 6px}
+/* discreet row for the weak second surface in the Details */
+.np-weak .np-v{color:var(--np-muted)}
+#depthDock button.np-link{margin-left:6px;padding:1px 8px;font-size:11px;background:#ff5c8a1a;border-color:#ff5c8a66}
+/* Panels over the scene, each with its own zone; they can be dragged by the header and closed with × */
+.np-floating{position:fixed!important}
+#inspection.np-floating{z-index:101}
+.np-floating .np-layers-head,.np-floating .np-layerwin header,.np-layerwin header,#inspection .title,.np-campaign header,.np-float-head{cursor:move;user-select:none}
+.np-float-x{margin-left:auto;font:600 15px/1 var(--np-font)!important;color:var(--np-muted)!important;background:transparent!important;border:1px solid transparent!important;
+  border-radius:6px!important;padding:1px 7px!important;cursor:pointer}
+.np-float-x:hover{color:var(--np-text)!important;border-color:var(--np-line-2)!important;background:#ffffff0f!important}
+#inspection .title{display:flex;align-items:center;gap:8px}
+.np-layers-head .np-float-x{margin-left:auto}
+.np-raybig{z-index:300;padding:10px 12px;border-radius:12px;background:#12161cf8;border:1px solid var(--np-line-2);box-shadow:0 16px 40px #000c;font:12.5px/1.4 var(--np-font);color:var(--np-text)}
+.np-raybig[hidden]{display:none!important}
+.np-float-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.np-float-head strong{font:600 14px var(--np-font)}
+.np-raybig svg.np-ray{width:100%;height:auto;background:#0b0e12;border:1px solid var(--np-line);border-radius:8px;cursor:crosshair;touch-action:none;box-sizing:border-box}
+.np-raybig .np-ray text.np-lane-name{fill:var(--np-text);font:500 13px var(--np-font)}
+.np-raybig .np-ray-btn{background:#ffffff0a;color:var(--np-text);border:1px solid var(--np-line-2);border-radius:6px}
+#inspection.np-floating{pointer-events:auto}
+.np-key.k-gc i{width:6px;height:6px;background:#7dffd4;border:1px solid #0b0e12}
+.np-ray-legend .np-key-title{flex-basis:100%;font:600 10.5px var(--np-font);text-transform:uppercase;letter-spacing:.06em;color:var(--np-muted)}
+/* the maximum height given by the zone manager includes border and padding */
+.np-floating{box-sizing:border-box}
+.np-layerwin.np-floating{width:358px}
+/* panel reduced to its header only, when there is no space over the scene */
+.np-floating.np-collapsed>*:not(.np-layers-head):not(header):not(.title){display:none!important}
+.np-floating.np-collapsed{opacity:.92}
+/* the line below the toolbar is a shadow (it takes no space): the toolbar is a whole number of pixels high (90 px on two
+   rows), so the scene and the framebuffer have no fractions that change with the scale factor of the screen */
+#toolbar.np1{border-bottom:0;box-shadow:0 1px 0 var(--np-line),0 8px 24px #0006;padding:6px 10px 7px}  /* 6 + 36 + 6 + 36 + 7 = 91 px */
+.np-pop{box-sizing:border-box}  /* the maximum height includes margins and border: the small panel stays inside the window */
+/* Record and Replay at the end of the first row; the Replay menu opens to the left */
+#toolbar.np1 .np-row .np-spacer{flex:1 1 0;min-width:0}
+#toolbar.np1 .np-row1 .np-session .np-menu-body{left:auto;right:0}
+/* Diagnostic charts for each method */
+.np-ray .np-evid-area{fill:#ff5c8a33;stroke:#ff5c8a88;stroke-width:1}
+.np-ray .np-mode{stroke:#93a0ad;stroke-width:1;stroke-dasharray:2 3;opacity:.8}
+.np-ray .np-mode.layer{stroke:#ff5c8a;stroke-width:1.6;stroke-dasharray:none;opacity:1}
+.np-ray .np-mode.layer.used{stroke-width:3}
+.np-ray .np-vline.ss{stroke-width:2.2}
+.np-ray .np-sigbar{fill:#45cfff;opacity:.85}
+.np-ray .np-sigbar.ray{fill:#45cfff;opacity:.5}
+.np-ray .np-tline{stroke:#43d269;stroke-width:1.4;stroke-dasharray:4 3}
+.np-ray-note{margin:3px 0 6px;font:11.5px/1.4 var(--np-font)}
+.np-key.k-evid i{width:14px;height:9px;background:#ff5c8a33;border:1px solid #ff5c8a88}
+/* Record window (folder, name, note) */
+.np-record{width:min(620px,94vw);padding:0;border:1px solid var(--np-line-2);border-radius:14px;background:var(--np-panel,#12171d);color:var(--np-text)}
+.np-record form{display:flex;flex-direction:column;gap:8px;padding:12px 16px 14px}
+.np-record header{display:flex;align-items:center;gap:10px}
+.np-record header strong{font:600 15px var(--np-font);flex:1}
+.np-record .np-field{display:flex;flex-direction:column;gap:4px;font:500 12px var(--np-font);color:var(--np-muted)}
+.np-record input{background:#0b0e12;color:var(--np-text);border:1px solid var(--np-line-2);border-radius:6px;padding:7px 9px;font:500 13px var(--np-font)}
+.np-rec-row{display:flex;gap:6px}.np-rec-row input{flex:1;min-width:0}
+.np-record footer{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.np-record .np-primary{background:#ff4d5e26;border-color:#ff4d5e88}
+.np-record p{margin:0;font-size:12px}
+/* Record: blind acquisition and automatic layer of the LRP */
+.np-rec-mode{margin:2px 0 0;padding:6px 8px 4px;border:1px solid var(--np-line-2);border-radius:8px}
+.np-rec-mode legend{padding:0 4px;font:500 12px var(--np-font);color:var(--np-muted)}
+.np-rec-mode .np-check{padding:3px 2px}
+.np-rec-mode .np-check{justify-content:flex-start;text-align:left;color:var(--np-text)}
+.np-rec-mode input[type=checkbox]{width:auto;flex:none;margin:0;padding:0}
+.np-blind-note{display:none}
+body.np-blind .np-blind-note{display:block;margin:14px 12px;padding:10px 12px;border:1px dashed var(--np-line-2);border-radius:8px;font:500 12.5px var(--np-font);color:var(--np-muted)}
+body.np-blind #depthDock>:not(header):not(.np-blind-note){display:none!important}
+body.np-blind #inspection,body.np-blind #np1Layers,body.np-blind #np1LayerWin,body.np-blind #np1RayBig,body.np-blind #ri{display:none!important}
+.np-blind-toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:60;padding:8px 14px;border:1px solid var(--np-line-2);border-radius:999px;background:#12171dee;color:var(--np-text);font:600 13px var(--np-font);pointer-events:none}
+.np-blind-toast[hidden]{display:none}
+.np-blind-ring{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #e6ebf0;border-radius:50%;pointer-events:none;z-index:55;animation:np-blind-ring .9s ease-out forwards}
+@keyframes np-blind-ring{from{opacity:.95;transform:scale(.6)}to{opacity:0;transform:scale(1.6)}}
+/* Two rows also in a narrow window (about 1020 CSS px) with T and Record/Replay in row 2: narrower T field (0.0400 fits)
+   and recording status 116 px wide ("123 clicks recorded") */
+#toolbar.np1 .np-tol input{width:56px}
+#toolbar.np1 #sessionStatus{width:116px;min-width:116px}
+/* "Show clicks" during a blind recording (small panel over the scene, top left zone) */
+.np-blind-bar{position:fixed;z-index:97;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:#12161cf2;border:1px solid var(--np-line-2);box-shadow:0 8px 24px #0008;font:12px/1.4 var(--np-font);color:var(--np-text)}
+.np-blind-bar[hidden]{display:none!important}
+.np-blind-bar .np-float-head{margin:0;gap:8px}
+.np-blind-bar .np-float-head strong{font:600 12.5px var(--np-font)}
+.np-blind-bar button{color:var(--np-text);background:#ffffff0a;border:1px solid var(--np-line-2);border-radius:6px;padding:3px 10px;font:500 12px var(--np-font);cursor:pointer}
+.np-blind-bar button[aria-pressed=true]{color:#0b0e12;background:#e6ebf0;border-color:#e6ebf0}
+/* Later review of the LRP layers (Replay → Review LRP layers…) */
+.np-review{width:min(400px,92vw)}
+.np-review .np-field{display:flex;flex-direction:column;gap:4px;font:500 12px var(--np-font);color:var(--np-muted)}
+.np-review input[type=text]{background:#0b0e12;color:var(--np-text);border:1px solid var(--np-line-2);border-radius:6px;padding:6px 8px;font:500 12.5px var(--np-font)}
+.np-review .np-check{display:flex;align-items:center;gap:8px;padding:4px 0;font:12px var(--np-font);color:var(--np-text)}
+.np-review .np-check input{width:auto;flex:none;margin:0}
+.np-rev-sessions{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.np-rev-sessions[hidden],.np-rev-summary[hidden]{display:none}
+.np-rev-pick{text-align:left}
+.np-rev-summary{margin:6px 0;font:12px/1.45 var(--np-font)}
+.np-rev-list{max-height:min(48vh,520px);overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.np-rev-item{border:1px solid var(--np-line-2);border-radius:8px;padding:6px 8px;background:#ffffff05}
+.np-rev-item.active{border-color:#ff5c8a99;background:#ff5c8a12}
+.np-rev-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.np-rev-head strong{font:600 12.5px var(--np-font)}
+.np-rev-head button{margin-left:auto}
+.np-rev-tag{padding:0 7px;border-radius:999px;border:1px solid var(--np-line-2);font:500 11px/18px var(--np-font);color:var(--np-muted)}
+.np-rev-tag.warn{color:#ffb648;border-color:#ffb64866}
+.np-rev-tag.changed{color:#ffd08a;border-color:#ffd08a77}
+.np-rev-tag.kept{color:#8fe8a8;border-color:#43d26977}
+/* clicks with negligible layers, and threshold */
+.np-rev-tag.negl{color:#aab4bb;border-style:dashed}
+#np1RevNeglT{width:5em;margin:0 2px}
+.np-rev-note{margin:4px 0 0;font-size:11.5px}
+.np-rev-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed var(--np-line)}
+.np-rev-vals{flex:1;min-width:0;font:12px/1.35 var(--np-font);font-variant-numeric:tabular-nums}
+.np-rev-e57{color:var(--np-muted);font-size:11.5px}
+.np-rev-e57 i{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 5px 0 0;vertical-align:0}
+.np-rev-row.chosen .np-rev-vals{font-weight:600}
+.np-rev-use{white-space:nowrap}
+.np-rev-use.chosen{background:#ffffff14;border-color:#ffffff88}
+/* charts of Median depth and Max-contribution, statistics panel, confirmation for the E57 distances */
+.np-ray .np-transline{fill:none;stroke:#e8edf3;stroke-width:1.4}
+.np-ray .np-half{stroke-dasharray:5 4;stroke-width:1.2;opacity:.85}
+.np-ray .np-transcross{stroke-width:3.2;stroke-linecap:round}
+.np-ray .np-bar.max{opacity:1}
+.np-key.k-trans i{width:12px;height:7px;border-top:1.4px solid #e8edf3;border-right:1.4px solid #e8edf3}
+.np-key.k-maxbar i{width:4px;height:12px;background:#ff8f3f}
+.np-stats{width:min(600px,94vw)}
+.np-stats-table{width:100%}
+.np-stats-table td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.np-stats-table td.good{color:#8fe8a8}.np-stats-table td.fair{color:#f4ec7a}.np-stats-table td.beyond{color:#cfa3ff}
+.np-stats-table th{font-weight:600;text-align:right;white-space:nowrap}.np-stats-table th:first-child{text-align:left}
+.np-stats-sub{font-weight:600;margin:4px 0}
+.np-stats-crit{font-style:italic;margin:2px 0 8px}
+.np-stats-line{margin:6px 0;line-height:1.35}
+.np-stats-files{word-break:break-all}
+.np-rev-confirm{border:1px solid #ffb64888;background:#ffb64814;border-radius:8px;padding:8px 10px;margin:6px 0}
+.np-rev-confirm p{margin:0 0 6px}
+.np-rev-confirm[hidden],#np1StatsPick[hidden]{display:none!important}
+/* short labels of the methods only in narrow windows (np1-ui.mjs, fitRows) */
+#toolbar .np-short{display:none}
+#toolbar.np-compact-1 button[data-tool] .np-long{display:none}
+#toolbar.np-compact-1 button[data-tool] .np-short{display:inline}
+#toolbar.np1.np-compact-2 .np-group .np-ref{display:inline-block;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:30px}
+#toolbar.np-compact-2 .np-brand strong{display:none}
+/* label of the vertical axis over the scene (top left) and Up axis field in the Scene menu */
+.np-up-badge{position:fixed;left:calc(var(--dock,0px) + 12px);top:calc(var(--toolsBottom,var(--toolsHeight,49px)) + 10px);z-index:40;font:600 11px var(--np-font);letter-spacing:.02em;padding:3px 8px;border-radius:999px;
+ border:1px solid #ffffff2e;background:#0d1218cc;color:#dfe5ec;cursor:pointer}
+.np-up-badge::before{content:"\2191";margin-right:5px;color:#3FB8C9}
+.np-up-badge:hover{border-color:#3FB8C9}
+.np-up-badge[data-mismatch=true]{border-color:#ffb648}
+.np-up-field select{max-width:260px}
+/* T of the scene. Confirmation in the Record window (large T; warning if it differs from the T of the scene), T always
+   visible next to Record during the recording, window that asks T for a new PLY */
+.np-rec-confirm{display:flex;flex-direction:column;gap:4px;padding:9px 11px;border:1px solid var(--np-line-2);border-radius:10px;background:#0b0e12}
+.np-rec-confirm .np-rec-line{font:500 12.5px var(--np-font);color:var(--np-text)}
+.np-rec-confirm .np-rec-line.np-muted{color:var(--np-muted)}
+.np-rec-tline{font:500 14px var(--np-font);color:var(--np-text);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.np-rec-tbig{font:700 26px var(--np-font);letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.np-rec-tline .np-unit{font:500 12px var(--np-font);color:var(--np-muted)}
+.np-rec-warn{display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:8px 10px;border:1px solid #f2ea4b99;border-radius:8px;background:#f2ea4b14;color:#f4ec7a;font:600 12.5px var(--np-font)}
+.np-rec-warn button{font:600 12.5px var(--np-font);padding:5px 12px}
+.np-record #np1RecStart:disabled{opacity:.45;cursor:not-allowed}
+.np-scene-t input[type=number]{max-width:180px}
+#toolbar.np1 .np-rec-tbadge,.np-rec-tbadge{display:inline-block;padding:2px 8px;margin:0 2px;border:1px solid var(--np-line-2);border-radius:999px;font:600 12px var(--np-font);color:var(--np-text);white-space:nowrap;font-variant-numeric:tabular-nums}
+.np-rec-tbadge[hidden]{display:none!important}
+.np-rec-tbadge.np-rec-tdiff{border-color:#f2ea4b99;color:#f4ec7a}
+.np-stats-tline{margin:4px 0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font:500 12.5px var(--np-font)}
+.np-stats-tbig{font:700 20px var(--np-font);font-variant-numeric:tabular-nums}
+.np-stats .np-rec-warn{margin:6px 0}
+.np-stats-other{margin-top:6px}
+.np-stats-other input{max-width:140px}
+.np-rec-confirm [hidden],.np-stats-other[hidden]{display:none!important}
+.np-rec-confirm .np-check{justify-content:flex-start;text-align:left;gap:8px;color:var(--np-text)}
+.np-rec-confirm input[type=checkbox]{width:auto;flex:none;margin:0;padding:0}
+.np-rec-warn button{border:1px solid #f2ea4b99;border-radius:6px;background:#f2ea4b1f;color:#f4ec7a}
+.np-stats-other input{background:#0b0e12;color:var(--np-text);border:1px solid var(--np-line-2);border-radius:6px;padding:5px 8px;font:500 13px var(--np-font)}
+#toolbar.np1 .np-rec-tbadge.np-rec-tdiff{border-color:#f2ea4b99;color:#f4ec7a}
+
+/* the label of the reference opens with a click (full text); Retry check */
+#referenceBadge{cursor:pointer}
+#referenceRetry{margin:2px 0 6px}
+#referenceRetry[hidden]{display:none!important}
+
+/* "Closing the session" window at the end of the recording */
+.np-closing{position:fixed;z-index:330;left:50%;top:22%;width:min(460px,calc(100vw - 32px));padding:14px 16px;border-radius:12px;background:#12161cf7;border:1px solid var(--np-line-2);box-shadow:0 12px 32px #000a;font:13px/1.45 var(--np-font);color:var(--np-text)}
+.np-closing h3{margin:0 0 6px;font:600 15px var(--np-font);cursor:move;user-select:none}
+.np-closing p{margin:4px 0}
+.np-closing .np-closing-safe{color:#9be3a1}
+.np-closing progress{width:100%;height:8px;margin:6px 0}
+.np-closing .np-closing-end{font-weight:600;word-break:break-all}
+.np-closing.np-closing-error .np-closing-end{color:#f4ec7a}
+.np-closing .np-closing-buttons{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.np-closing [hidden]{display:none!important}

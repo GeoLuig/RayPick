@@ -1,0 +1,5 @@
+{
+ "_comment": "Where RayPick writes its caches: in the subfolder dataCacheFolder next to the data file (PLY or E57), then in the folder cache next to the app. The system drive is used only when the app itself is on it. The folders listed in readOnlyDataFolders never receive a cache. A cache is found by the SHA-256 of its data file, not by the path: it stays valid when the data folder is copied elsewhere.",
+ "dataCacheFolder": "_gspicker_cache",
+ "readOnlyDataFolders": []
+}

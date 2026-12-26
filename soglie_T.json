@@ -1,0 +1,14 @@
+{
+ "schema": "GSPickerProjectTolerances",
+ "version": 1,
+ "title": "Target deviation of each project (one PLY = one project)",
+ "units": "project units (coordinates of the PLY), never converted",
+ "rules": [
+  "The app reads this file and never writes it. It may stay empty.",
+  "A project is found by the SHA-256 of the PLY (sha256), then by the path of the PLY (ply).",
+  "When a scene opens, the proposed value is the one of this table; if the operator changes it, the session saves both.",
+  "Statistics of the sessions use the value of this table; a project that is not listed uses the value of its session.",
+  "Example of an entry: {\"n\": 1, \"project\": \"My scene\", \"T\": 0.01, \"ply\": \"D:/data/scene.ply\", \"sha256\": \"...\"}"
+ ],
+ "projects": []
+}

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><UseWindowsForms>true</UseWindowsForms><AssemblyName>SplatWorksLab</AssemblyName><Version>0.6.0</Version><!-- app icon also in the host executable --><ApplicationIcon>$(MSBuildProjectDirectory)/../../RayPick.ico</ApplicationIcon></PropertyGroup>
+<ItemGroup><Reference Include="OpenCvSharp"><HintPath>$(OpenCvAssembly)</HintPath><Private>true</Private></Reference></ItemGroup>
+</Project>
+
+
+

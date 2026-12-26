@@ -1,0 +1,29 @@
+body{--dock:clamp(190px,23vw,390px);--toolsHeight:100px}
+#toolbar{top:0;left:0;right:0;max-width:none;border-radius:0;padding:5px 8px;box-sizing:border-box;display:flex;flex-direction:row;gap:4px 12px;flex-wrap:wrap;align-items:center;background:#24292e;max-height:40vh;overflow:auto}
+#toolbar [hidden],#ri [hidden]{display:none!important}
+.wbGroup{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.wbGroup strong{font-size:11px;color:#bfc7cb}
+.wbGroup[aria-label="Project"]{flex:1}.wbTools{flex-basis:100%}.wbTools button[data-tool]{border-bottom:4px solid var(--ink)!important}.wbTools button[aria-pressed="true"]{outline:1px solid white}
+#toolTolerance input{width:6em}#lensZoom{width:78px;vertical-align:middle}#lensFactor{display:inline-block;width:3em;font:12px system-ui}
+#viewer{top:var(--toolsHeight);left:0}.withDepth #viewer{left:var(--dock)}
+#depthDock{position:absolute;box-sizing:border-box;left:0;top:var(--toolsHeight);bottom:0;width:var(--dock);background:#20262b;border-right:1px solid #697782;padding:10px;overflow:auto;font:12px/1.45 system-ui;color:#e8edf0}
+#depthDock header{display:flex;justify-content:space-between;align-items:center}#depthDock button{background:#343c43;color:white;border:1px solid #59656d;border-radius:3px;font:inherit;margin:2px;padding:3px 5px}
+#depthDock svg{width:100%;background:#171b1e;display:block;touch-action:none}#depthDock svg text{fill:#d1d6db;font:10px system-ui}#depthLegend span{display:block}
+#dockHandle{position:absolute;right:0;width:7px;top:0;height:100%;cursor:ew-resize;touch-action:none}
+#readout{left:calc(10px + var(--left,0px))}.withDepth{--left:var(--dock)}
+#ri{top:var(--toolsHeight)!important;max-height:calc(100vh - var(--toolsHeight) - 60px);bottom:auto;z-index:110;right:0!important;left:auto!important}
+#collimation{position:fixed;z-index:109;outline:2px solid #fafafa;box-shadow:0 0 0 4px #20262b;cursor:crosshair}
+#orthoPanel{top:var(--toolsHeight);max-height:calc(100vh - var(--toolsHeight) - 55px)}
+#recordCursor{display:block;min-height:35px}.withDepth #readout:empty{display:none}
+
+#depthDock #ri{position:static!important;width:100%;min-width:0;height:auto;max-height:none;max-width:none;resize:none;overflow:visible;box-shadow:none}
+#depthDock svg.hide-alpha .alpha,#depthDock svg.hide-rise .rise,#depthDock svg.hide-rgb .rgb{display:none}
+#depthLegend span{font-variant-numeric:tabular-nums}#trackChoices{display:flex;gap:4px;flex-wrap:wrap}
+#depthDock #recordPlot{min-height:180px}#toolTolerance input{font-variant-numeric:tabular-nums}#generalDialog input[type=text]{width:7em}
+
+#lensDock{position:fixed;top:calc(var(--toolsHeight) + 3px);right:0;width:min(var(--lensSize,300px),35vw);box-sizing:border-box;padding:5px;border:1px solid #71818c;background:#20262b;color:white;font:12px system-ui;z-index:107}
+#lensDock[hidden]{display:none}#lensDock header{display:flex;justify-content:space-between}#lensDock label{display:flex;gap:8px;align-items:center}
+#toolbar #ringStatus{box-sizing:border-box;width:clamp(140px,24vw,360px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#depthDock #methodProgress{display:block;min-height:1.45em;overflow-wrap:anywhere}
+#lensDock #collimation{display:block;position:static;box-shadow:none;outline:none;width:100%;height:min(var(--lensSize,300px),35vw,48vh);background:#15191b}
+.withLens #viewer{right:min(var(--lensSize,300px),35vw)}
+#ringStatus{border-left:4px solid #9fa9af;padding-left:5px;max-width:38em}#ringStatus[data-tone=green]{border-color:#43d269}#ringStatus[data-tone=yellow]{border-color:#ffce43}#ringStatus[data-tone=red]{border-color:#f75858}

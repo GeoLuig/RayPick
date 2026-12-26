@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use the Light-Return Picker, please cite the preprint."
+title: "Light-Return Picker (LRP)"
+type: software
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/GeoLuig/RayPick"
+authors:
+  - family-names: Barazzetti
+    given-names: Luigi
+    affiliation: "Politecnico di Milano"
+preferred-citation:
+  type: generic
+  title: "Reading the ray: the Light-Return Picker for single-click 3D point measurement on trained Gaussian Splatting models"
+  authors:
+    - family-names: Barazzetti
+      given-names: Luigi
+      affiliation: "Politecnico di Milano"
+  year: 2026
+  notes: "Preprint"
+  publisher:
+    name: "Zenodo"
+  doi: "10.5281/zenodo.25659678"

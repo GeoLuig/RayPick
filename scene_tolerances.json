@@ -1,0 +1,6 @@
+{
+ "schema": "GSPickerSceneTolerances",
+ "version": 1,
+ "note": "Default target deviation ε per scene (key T; PLY SHA-256). Written by RayPick. Catalog scenes take T from viewer/datasets.json.",
+ "scenes": {}
+}

@@ -1,0 +1,28 @@
+/* Styles added on top of np1-theme.css. */
+
+/* Active mode, always visible at the top left of the view */
+#np2ModeBadge{position:fixed;left:calc(var(--dock,0px) + 12px);top:calc(var(--toolsBottom,var(--toolsHeight,91px)) + 10px);z-index:330;
+  display:flex;align-items:baseline;gap:8px;padding:5px 10px;border-radius:999px;cursor:pointer;user-select:none;
+  font:500 12px/1.2 var(--np-font);color:var(--np-text);background:#12161ccc;border:1px solid var(--np-line-2);
+  box-shadow:0 2px 10px #0006;backdrop-filter:blur(4px)}
+#np2ModeBadge b{font-weight:650;letter-spacing:.04em;text-transform:uppercase;font-size:11px}
+#np2ModeBadge span{color:var(--np-muted);font-size:11.5px}
+#np2ModeBadge[data-mode="measure"]{border-color:#ff5c8a;background:#2a1019d9}
+#np2ModeBadge[data-mode="measure"] b{color:#ff8fb0}
+#np2ModeBadge[data-mode="measure"]::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff5c8a;align-self:center}
+#np2ModeBadge[data-mode="navigate"] b{color:var(--np-accent)}
+#np2ModeBadge[data-mode="navigate"]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--np-accent);align-self:center}
+
+/* Axes of the file at the bottom left. They replace the «↑ Up …» label at the top, which stays in the DOM (same state)
+   but hidden, so that it does not overlap the mode line. */
+#upAxisBadge{display:none!important}
+.np2-axes{position:fixed;left:calc(var(--dock,0px) + 12px);bottom:14px;z-index:40;display:flex;flex-direction:column;align-items:center;
+  padding:4px 6px 5px;border-radius:10px;cursor:pointer;background:#12161cb3;border:1px solid var(--np-line-2);color:var(--np-text)}
+.np2-axes:hover{border-color:#3FB8C9}
+.np2-axes canvas{display:block}
+.np2-axes-up{font:600 10.5px var(--np-font);color:var(--np-muted);margin-top:1px;white-space:nowrap}
+
+/* Record window: methods measured at every click */
+.np-rec-methods{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:4px 0 2px}
+.np-rec-methods .np-rec-m{margin:0}
+.np-rec-methods input:disabled+*{opacity:1}
